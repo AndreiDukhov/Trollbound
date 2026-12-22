@@ -42,6 +42,7 @@ func _ready() -> void:
 	_slider(general, "Общая громкость", "master", 0.0, 1.0)
 	_slider(general, "Интерфейс", "interface", 0.0, 1.0)
 	_slider(general, "Бой и способности", "combat", 0.0, 1.0)
+	_slider(general, "Голос строителя", "voice", 0.0, 1.0)
 	_label(general, "Камера и экран", 17)
 	_slider(general, "Скорость камеры", "camera_speed", 0.4, 2.0)
 	_toggle(general, "Прокрутка у краёв", "edge_scroll")

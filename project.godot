@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 
 LanSession="*res://network/lan_session.gd"
 PlayerSettings="*res://view/player_settings.gd"
+MenuClick="*res://view/menu_click.gd"
 
 [display]
 

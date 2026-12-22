@@ -43,7 +43,7 @@ func configure(state: MatchState) -> void:
 	stock_section.add_child(shop_title)
 	var tabs := HBoxContainer.new()
 	stock_section.add_child(tabs)
-	for tier: int in range(1, simulation.hunter_outpost["tier_levels"].size() + 1):
+	for tier: int in range(1, int(simulation.hunter_outpost["max_shop_tier"]) + 1):
 		var tab := Button.new()
 		tab.text = "Т%d" % tier
 		tab.focus_mode = Control.FOCUS_NONE
@@ -126,7 +126,6 @@ func _select_tier(tier: int) -> void:
 	for i: int in range(tier_buttons.size()):
 		var tab := tier_buttons[i]
 		tab.set_pressed_no_signal(i + 1 == tier)
-		tab.tooltip_text = "Т%d · с уровня %d" % [i + 1, simulation.shop_unlock_level(i + 1)]
 	category_row.visible = selected_shop == "attack"
 	for category: String in category_buttons:
 		category_buttons[category].set_pressed_no_signal(category == selected_category)
@@ -180,12 +179,17 @@ func refresh(enabled: bool) -> void:
 		bag_title.text = title
 	if selected_shop.is_empty():
 		return
+	# Locked tabs stay browsable so the player can plan purchases and recipes.
+	var unlocked := simulation.shop_tier()
+	for i: int in range(tier_buttons.size()):
+		var tab := tier_buttons[i]
+		tab.modulate = Color.WHITE if i < unlocked else Color("#988d85")
+		tab.tooltip_text = "Доступно · Т%d" % (i + 1) if i < unlocked else simulation.shop_tier_error(i + 1)
 	var help := "Нажми на предмет или перенеси его в сумку"
 	if selected_tier == 5:
 		help = "Реликвии · два компонента и золото за ковку"
-	var required_level := simulation.shop_unlock_level(selected_tier)
-	if simulation.hero.level < required_level:
-		help = "Откроется на уровне %d" % required_level
+	if selected_tier > unlocked:
+		help = simulation.shop_tier_error(selected_tier)
 	elif occupied == bag_slots.size() and selected_tier != 5:
 		help = "Сумка заполнена"
 	if shop_hint.text != help:

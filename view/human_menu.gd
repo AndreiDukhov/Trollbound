@@ -5,7 +5,7 @@ const Icon := preload("res://view/rts_icon.gd")
 const ACTION_IMAGES := {
 	"upgrade": "upgrade", "gate": "gate", "research_menu": "study", "specialize_menu": "tower",
 	"engineer_menu": "engineer_1", "infantry_menu": "infantry_2", "champion_menu": "champion",
-	"clear_building_queue": "cancel_order", "woodcutter_menu": "woodcutter", "shop_menu": "elf_shop",
+	"clear_building_queue": "cancel_order", "woodcutter_menu": "woodcutter_1", "shop_menu": "elf_shop",
 }
 static var _plates: Dictionary = {}
 

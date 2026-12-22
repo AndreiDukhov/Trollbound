@@ -72,7 +72,7 @@
   },
   "buildings": {
     "wall": {"description": "Дополнительное укрепление на две клетки в ширину. Улучшения повышают прочность и броню.", "name": "Стена", "size": 2, "max_level": 6, "tiers": ["Деревянная", "Укреплённая", "Каменная", "Стальная", "Рунная", "Зачарованная"], "health": 100, "armor": 0, "armor_scale": 100, "cost": 10, "upgrade_cost": 20, "upgrade_health": 50, "upgrade_armor": 12, "magic_resistance": [0.0, 0.0, 0.08, 0.12, 0.20, 0.30], "model": "res://models/wall.glb"},
-    "gate": {"description": "Перекрывают вход на холм и открывают улучшения ратуши и казармы. Выдели ворота, чтобы открыть или закрыть створки.", "name": "Ворота", "size": 2, "depth": 6, "cost": 20, "health": 300, "armor": 15, "upgrade_cost_per_level": 30, "upgrade_health": 85, "upgrade_armor": 9, "max_level": 15, "upgrade_requirements": {"6": {"camp": 2}, "11": {"camp": 3}}, "model": ""},
+    "gate": {"description": "Перекрывают вход на холм и открывают улучшения ратуши и казармы. Выдели ворота, чтобы открыть или закрыть створки.", "name": "Ворота", "size": 1, "depth": 6, "cost": 20, "health": 300, "armor": 15, "upgrade_cost_per_level": 30, "upgrade_health": 85, "upgrade_armor": 9, "max_level": 15, "upgrade_requirements": {"6": {"camp": 2}, "11": {"camp": 3}}, "model": ""},
     "tower": {"description": "Быстро стреляет по троллю в радиусе действия.", "name": "Стреловая башня", "size": 1, "damage": 8, "shot_interval": 1.0, "health": 125, "upgrade_cost_per_level": 85, "upgrade_wood_cost_per_level": 6, "upgrade_health": 50, "cost": 85, "damage_per_second": 8, "range": 6, "model": ""},
     "mine": {"description": "Автоматически добывает золото. Улучшения увеличивают доход.", "name": "Золотая шахта", "tiers": ["Шурф с рельсами", "Кран с бадьёй", "Подъёмная эстакада", "Машинное отделение", "Подъёмная башня", "Механизированный рудник"], "tech": 2, "upgrade_requirements": {"3": {"camp": 2}, "5": {"camp": 3}}, "size": 2, "health": 125, "cost": 45, "wood_cost": 80, "resource": "gold", "income": 3, "upgrade_income": 2, "upgrade_cost_per_level": 40, "upgrade_wood_cost_per_level": 60, "upgrade_health": 35, "model": ""},
     "mill": {"description": "Нанимает лесорубов Т1–Т3. Рабочие рубят ближайшие доступные деревья и приносят груз на лесопилку.", "name": "Лесопилка", "size": 2, "health": 120, "cost": 30, "model": ""},
@@ -87,7 +87,7 @@
     "repair": {"description": "Нанимает инженеров, которые подходят к зданиям и чинят их. Каждый уровень казармы открывает следующий тир.", "name": "Казарма инженеров", "size": 2, "health": 150, "cost": 70, "wood_cost": 12, "tech": 2, "max_level": 3, "upgrade_cost_per_level": 55, "upgrade_health": 40, "upgrade_requirements": {"2": {"camp": 2, "gate": 2}, "3": {"camp": 3, "research": 2}}, "model": ""},
     "watch": {"description": "Увеличивает радиус обнаружения тролля.", "name": "Обсерватория", "size": 1, "health": 115, "cost": 55, "wood_cost": 8, "tech": 2, "sight": 16, "upgrade_cost_per_level": 35, "upgrade_health": 35, "model": ""},
     "research": {"description": "Открывает исследования для всей базы: от брони до дохода.", "name": "Исследовательский центр", "max_level": 3, "upgrade_requirements": {"3": {"camp": 3}}, "size": 2, "health": 150, "cost": 80, "wood_cost": 15, "tech": 2, "upgrade_cost_per_level": 45, "upgrade_crystals_per_level": 3, "upgrade_health": 40, "model": ""},
-    "elf_shop": {"description": "Продаёт строителю зелья и снаряжение для защиты и ремонта.", "name": "Лавка людей", "size": 1, "health": 100, "cost": 60, "wood_cost": 10, "tech": 2, "upgrade_cost_per_level": 30, "upgrade_health": 30, "model": ""},
+    "elf_shop": {"description": "Продаёт строителю зелья и снаряжение для защиты и ремонта.", "name": "Волшебная лавка", "size": 1, "health": 100, "cost": 60, "wood_cost": 10, "tech": 2, "upgrade_cost_per_level": 30, "upgrade_health": 30, "model": ""},
     "shop": {"name": "Лавка", "size": 1, "model": "res://models/hunter_shop.glb"},
     "tree": {"name": "Дерево", "size": 1, "wood": 30, "regrow_seconds": 12, "model": "res://models/tree.glb"},
     "camp": {"description": "Даёт золото и открывает новые технологии. Палатка постепенно превращается в крепость. Для улучшений нужны свои ворота.", "name": "Ратуша", "tiers": ["Палатка", "Деревянный дом", "Дом старосты", "Укреплённая ратуша", "Замок"], "starting_level": 0, "upgrade_requirements": {"1": {"gate": 1}, "2": {"gate": 2}, "3": {"gate": 3}, "4": {"gate": 8}}, "cost": 0, "size": 2, "health": 250, "max_level": 4, "upgrade_health": 100, "income_by_level": [2, 4, 6, 9, 12], "upgrade_cost_per_level": 100, "model": ""}
@@ -177,12 +177,12 @@
     "healing_per_second": 650,
     "trade_radius": 3.25,
     "inventory_slots": 8,
-    "tier_levels": {"1": 1, "2": 4, "3": 7, "4": 10, "5": 13},
+    "max_shop_tier": 5,
     "sell_fraction": 0.5,
     "shops": {
-      "attack": {"name": "Оружейная", "offset": [-5, 2], "color": "#e88a58"},
-      "survival": {"name": "Обереги", "offset": [0, 2], "color": "#79c99d"},
-      "speed": {"name": "Походная лавка", "offset": [5, 2], "color": "#78b9e2"}
+      "attack": {"name": "Оружейная", "offset": [-5, -3], "color": "#e88a58"},
+      "survival": {"name": "Обереги", "offset": [0, 5], "color": "#79c99d"},
+      "speed": {"name": "Походная лавка", "offset": [4, -3], "color": "#78b9e2"}
     }
   },
   "items": {

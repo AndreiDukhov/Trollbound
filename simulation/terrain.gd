@@ -50,10 +50,11 @@ func _init(definition: Dictionary, layout: Array, entrance_width: int, seed_valu
 		var horizontal := direction.x != 0
 		var outline: HillOutline = site["outline"]
 		var ramp: Rect2i = site["ramp"]
-		var gate: Vector2i = site["gate"]
-		var mouth := gate - direction.min(Vector2i.ZERO)
+		var mouth: Vector2i = site["gate"]
+		# Snap from either side of the lip, but only occupy the row on the hill.
+		var snap_origin := mouth + direction.min(Vector2i.ZERO)
 		var gate_dims := Vector2i(2, gate_width) if horizontal else Vector2i(gate_width, 2)
-		var gate_area := Rect2i(gate, gate_dims)
+		var gate_area := Rect2i(snap_origin, gate_dims)
 		var site_id := sites.size()
 		var nearby := hill.merge(ramp).grow(2)
 		for cy: int in range(nearby.position.y >> 3, (nearby.end.y >> 3) + 1):
@@ -67,7 +68,7 @@ func _init(definition: Dictionary, layout: Array, entrance_width: int, seed_valu
 		sites.append(site)
 		for z: int in range(gate_area.position.y, gate_area.end.y):
 			for x: int in range(gate_area.position.x, gate_area.end.x):
-				gate_mouths[Vector2i(x, z)] = gate
+				gate_mouths[Vector2i(x, z)] = mouth
 		for z: int in range(origin.y, hill.end.y):
 			for x: int in range(origin.x, hill.end.x):
 				var cell := Vector2i(x, z)
@@ -105,11 +106,11 @@ func _layout_site(bounds: Rect2i, preferred: Vector2i, shape: HillOutline.Shape,
 			var hill := Rect2i(bounds.position - margin, bounds.size + margin * 2)
 			var outline := HillOutline.new(hill, facing, gate_width, shape, bevel, random)
 			var mouth := hill.position + across * outline.gate_offset + (hill.size - Vector2i.ONE) * facing.max(Vector2i.ZERO)
-			var gate := mouth + facing.min(Vector2i.ZERO)
-			var ramp := Rect2i(gate - facing.abs() * 2, Vector2i(6, gate_width) if horizontal else Vector2i(gate_width, 6))
+			var ramp_start := mouth + facing.min(Vector2i.ZERO) - facing.abs() * 2
+			var ramp := Rect2i(ramp_start, Vector2i(6, gate_width) if horizontal else Vector2i(gate_width, 6))
 			if not _entrance_clear(hill, ramp):
 				continue
-			return {"area": hill, "direction": facing, "gate": gate, "ramp": ramp, "outline": outline,
+			return {"area": hill, "direction": facing, "gate": mouth, "ramp": ramp, "outline": outline,
 				"bevel": bevel, "edge_seed": random.randf_range(0.0, TAU)}
 	assert(false, "Hill layout has no space for an entrance at %s" % bounds)
 	return {}

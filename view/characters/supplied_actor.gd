@@ -12,17 +12,22 @@ var skeleton: Skeleton3D
 var last_time := -1.0
 var last_roar := 0
 var gait := &""
+var _past_work_contact := false
 
 
 func configure(hunter: bool) -> void:
 	troll = hunter
-	var actor: Node3D = (TROLL if troll else HUMAN).instantiate()
+	_bind_actor(TROLL if troll else HUMAN)
+	player.play(&"idle")
+	player.advance(0.0)
+
+
+func _bind_actor(scene: PackedScene) -> void:
+	var actor: Node3D = scene.instantiate()
 	add_child(actor)
 	skeleton = actor.get_node("Skeleton3D")
 	player = actor.get_node("AnimationPlayer")
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	player.play(&"idle")
-	player.advance(0.0)
 
 
 func socket(bone: String, offset: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> Node3D:
@@ -68,6 +73,23 @@ func stride(motion: Vector2, work: Vector2, seconds: float, speed: float, strike
 		player.advance(elapsed)
 	else:
 		_play(&"idle", elapsed, 1.0)
+
+
+func work_contact(clip: StringName, seconds: float) -> bool:
+	var past := gait == clip and player.current_animation_position >= seconds
+	var struck := past and not _past_work_contact
+	_past_work_contact = past
+	return struck
+
+
+func troll_foot_contact() -> int:
+	if gait != &"slow_run" and gait != &"sprint":
+		return -1
+	# Foot plants measured in the two supplied clips, relative to the loop length.
+	var phase := player.current_animation_position / player.current_animation_length
+	if gait == &"slow_run":
+		return posmod(floori((phase - 0.15) * 4.0), 4)
+	return posmod(floori((phase - 0.31) * 2.0), 2)
 
 
 func _run(clip: StringName, delta: float, rate: float) -> void:

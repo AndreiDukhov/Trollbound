@@ -66,6 +66,7 @@ func _ready() -> void:
 	server_browser.direct_requested.connect(_show_network.bind("direct"))
 	server_browser.join_requested.connect(_join_address)
 	server_browser.back_requested.connect(_front_from_browser)
+	MenuClick.bind_menu(self)
 	if not lan.match_error.is_empty():
 		_open_online()
 		_network_status(lan.match_error)
@@ -152,6 +153,7 @@ func _open_elf_customizer() -> void:
 	if customizer == null:
 		customizer = ElfCustomizer.new()
 		add_child(customizer)
+		MenuClick.bind_menu(customizer)
 		customizer.closed.connect(front.show)
 	front.hide()
 	customizer.open()

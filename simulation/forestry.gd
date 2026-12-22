@@ -6,6 +6,7 @@ const NONE := Vector2i(-1, -1)
 var workers: Dictionary = {}
 var stumps: Dictionary = {}
 var _claims: Dictionary = {}
+var _mills: Dictionary = {}
 var _next_id: int = 1
 
 
@@ -20,10 +21,30 @@ func staff(mill: Vector2i) -> int:
 	return count
 
 
+func add_mill(mill: Vector2i, owner: int) -> void:
+	_mills[mill] = owner
+	for worker: Dictionary in workers.values():
+		if worker["owner"] == owner and worker["returning"]:
+			_reset_delivery(worker)
+
+
 func remove_mill(mill: Vector2i) -> void:
+	_mills.erase(mill)
 	for id: int in workers.keys():
 		if workers[id]["mill"] == mill:
 			remove_worker(id)
+		elif workers[id]["dropoff"] == mill:
+			_reset_delivery(workers[id])
+
+
+func _reset_delivery(worker: Dictionary) -> void:
+	var unit: Unit = worker["unit"]
+	# Finish the current step before turning towards a different mill.
+	if not unit.path.is_empty():
+		unit.path.resize(0 if unit.position == unit.center(unit.anchor) else 1)
+	unit.destination = NONE
+	worker["dropoff"] = NONE
+	worker["retry"] = 0
 
 
 func dismiss(owner: int, id: int) -> bool:
@@ -84,7 +105,7 @@ func spawn(state, cell: Vector2i, rank: String) -> bool:
 	if unit == null:
 		return false
 	unit.is_woodcutter = true
-	workers[_next_id] = {"unit": unit, "mill": cell, "owner": state.buildings[cell]["owner"],
+	workers[_next_id] = {"unit": unit, "mill": cell, "dropoff": NONE, "owner": state.buildings[cell]["owner"],
 		"tier": int(rank), "capacity": int(tier["load"]), "chop_rate": int(tier["chop_per_second"]),
 		"tree": NONE, "load": 0, "progress": 0, "retry": 0, "scan": 0, "returning": false}
 	_next_id += 1
@@ -97,26 +118,17 @@ func _step_worker(state, id: int, worker: Dictionary) -> void:
 	state._travel(unit, unit.speed / state.ticks_per_second, false, true)
 	if not unit.path.is_empty():
 		return
-	var mill: Vector2i = worker["mill"]
-	var home: Rect2i = state._building_area(mill, "mill")
-	var rules: Dictionary = state.content["forestry"]
-	var tree: Vector2i = worker["tree"]
 	if worker["returning"]:
-		if state._beside_construction(unit.position, home):
-			state.record_income(mill, int(worker["owner"]), "wood", int(worker["load"]))
-			worker["unloaded_tick"] = state.tick
-			worker["unloaded_from"] = unit.position
-			worker["load"] = 0
-			worker["returning"] = false
-		elif state.tick >= int(worker["retry"]):
-			state._approach_construction(unit, home)
-			worker["retry"] = state.tick + state.ticks_per_second
+		_deliver(state, worker)
 		return
+	var tree: Vector2i = worker["tree"]
 	if tree != NONE and state.buildings.get(tree, {}).get("kind") != "tree":
 		_release_tree(worker)
 		tree = NONE
 	if tree == NONE:
 		if state.tick >= int(worker["retry"]):
+			var home: Rect2i = state._building_area(worker["mill"], "mill")
+			var rules: Dictionary = state.content["forestry"]
 			if _find_tree(state, id, worker, Rect2(home).get_center(), float(rules["work_radius"])):
 				worker["retry"] = state.tick + state.ticks_per_second
 			elif int(worker["load"]) > 0:
@@ -141,6 +153,57 @@ func _step_worker(state, id: int, worker: Dictionary) -> void:
 		_release_tree(worker)
 		worker["returning"] = worker["load"] >= worker["capacity"]
 		worker["retry"] = state.tick
+
+
+func _deliver(state, worker: Dictionary) -> void:
+	var unit: Unit = worker["unit"]
+	var mill: Vector2i = worker["dropoff"]
+	if mill == NONE or not state._beside_construction(unit.position, state._building_area(mill, "mill")):
+		if state.tick < int(worker["retry"]):
+			return
+		mill = _nearest_mill(state, unit, worker["owner"])
+		worker["dropoff"] = mill
+		if mill == NONE:
+			worker["retry"] = state.tick + state.ticks_per_second
+			return
+		if not unit.path.is_empty():
+			return
+	state.record_income(mill, worker["owner"], "wood", worker["load"])
+	worker["unloaded_tick"] = state.tick
+	worker["unloaded_from"] = unit.position
+	worker["unloaded_at"] = mill
+	worker["load"] = 0
+	worker["dropoff"] = NONE
+	worker["returning"] = false
+
+
+func _nearest_mill(state, unit: Unit, owner: int) -> Vector2i:
+	var candidates: Array[Rect2i] = []
+	for cell: Vector2i in _mills:
+		if _mills[cell] == owner:
+			candidates.append(state._building_area(cell, "mill"))
+	# Try nearby mills first so the best route bounds further path searches.
+	candidates.sort_custom(func(a: Rect2i, b: Rect2i) -> bool:
+		var da := unit.position.distance_squared_to(Rect2(a).get_center())
+		var db := unit.position.distance_squared_to(Rect2(b).get_center())
+		return a.position < b.position if da == db else da < db)
+	var crowd: Array[Unit] = state._live_units()
+	var best_distance := INF
+	var best := NONE
+	var path: Array[Vector2i] = []
+	for area in candidates:
+		var route: Array[Vector2i] = state._approach_route(unit, area, crowd, best_distance)
+		if not route.is_empty():
+			best = area.position
+			best_distance = state._route_length(route)
+			path = route
+			if best_distance == 0.0:
+				break
+	if best != NONE:
+		path.remove_at(0)
+		unit.path = path
+		unit.destination = path.back() if not path.is_empty() else NONE
+	return best
 
 
 func _find_tree(state, id: int, worker: Dictionary, center: Vector2, radius: float) -> bool:

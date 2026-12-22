@@ -14,6 +14,7 @@ signal launch(settings: Dictionary)
 signal match_started()
 signal closed(message: String)
 signal command_rejected()
+signal local_order_accepted(command: Dictionary)
 signal server_list_changed()
 
 var discovery := LanDiscovery.new()
@@ -490,6 +491,8 @@ func _accept(sender: int, command: Dictionary) -> bool:
 	if not state.apply_command(player, command):
 		return false
 	_command.rpc(player, command)
+	if sender == 1:
+		local_order_accepted.emit(command)
 	return true
 
 
@@ -498,6 +501,8 @@ func _command(player: int, command: Dictionary) -> void:
 	if playing and state != null:
 		if not state.apply_command(player, command):
 			_sync_failed()
+		elif player == local_player():
+			local_order_accepted.emit(command)
 
 
 @rpc("authority", "call_remote", "reliable")

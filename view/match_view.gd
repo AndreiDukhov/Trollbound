@@ -3,7 +3,9 @@ extends Node3D
 const MatchState = preload("res://simulation/match_state.gd")
 const TerrainView = preload("res://view/terrain_view.gd")
 const SceneDetails = preload("res://view/scene_details.gd")
+const BuildingWarmup := preload("res://view/building_warmup.gd")
 const SuppliedActor := preload("res://view/characters/supplied_actor.gd")
+const Forester := preload("res://view/characters/foresters/forester.gd")
 const CrewModels := preload("res://view/crew_models.gd")
 const ForestModels = preload("res://view/forest_models.gd")
 const Minimap = preload("res://view/minimap.gd")
@@ -15,6 +17,7 @@ const BuildingQueue = preload("res://view/building_queue.gd")
 const TacticsPanel = preload("res://view/tactics_panel.gd")
 const WorldHealth = preload("res://view/world_health.gd")
 const MatchSounds = preload("res://view/match_sounds.gd")
+const BuilderVoice := preload("res://view/builder_voice.gd")
 const Unit = preload("res://simulation/unit_state.gd")
 const RtsCamera = preload("res://view/rts_camera.gd")
 const SettingsPanel = preload("res://view/settings_panel.gd")
@@ -65,7 +68,13 @@ var income_popups: Dictionary = {}
 var damage_popups: Dictionary = {}
 var ui_sounds: MatchSounds
 var combat_sounds: MatchSounds
-var last_tower_audio_tick: int = -1
+var builder_voice := BuilderVoice.new()
+var next_tower_sound := {}
+var next_world_sound := {}
+var last_foot_contact := -1
+var next_footstep := 0
+var footstep_variant := 0
+var sound_random := RandomNumberGenerator.new()
 var last_combat_audio_id: int = 0
 var last_hunter_level: int = 1
 var tree_mesh := BoxMesh.new()
@@ -127,6 +136,7 @@ var tower_effects: Node3D
 var ring: MeshInstance3D
 var route_mesh := ImmediateMesh.new()
 var faction_dock := preload("res://view/faction_dock.gd").new()
+var _preparing_buildings := true
 
 
 func _ready() -> void:
@@ -157,10 +167,12 @@ func _ready() -> void:
 	combat_sounds = MatchSounds.new()
 	add_child(ui_sounds)
 	add_child(combat_sounds)
+	add_child(builder_voice)
 	active_player = lan.local_player() if online_match else starting_player
 	selected_player = active_player
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prototype.json"))
 	simulation = MatchState.new(data, bot_count, map_seed, map_id, extra_humans, solo_test_mode)
+	simulation.order_completed.connect(_order_completed)
 	elf_colors = PlayerColors.assign(simulation.units.keys(), elf_colors)
 	if not online_match and not elf_looks.has(1):
 		elf_looks[1] = preferences.elf_appearance
@@ -183,6 +195,9 @@ func _ready() -> void:
 	menu_content.get_node("Return").pressed.connect(_close_match_menu)
 	menu_content.get_node("Settings").pressed.connect(_open_settings)
 	menu_content.get_node("Leave").pressed.connect(_return_to_menu)
+	MenuClick.bind_menu(match_menu)
+	MenuClick.bind_menu(settings)
+	menu_button.button_down.connect(MenuClick.click)
 	settings.dismissed.connect(func() -> void: menu_content.get_node("Settings").grab_focus())
 	preferences.changed.connect(_apply_settings)
 	_apply_settings()
@@ -213,17 +228,22 @@ func _ready() -> void:
 	faction_dock.configure(self)
 	get_viewport().size_changed.connect(faction_dock.fit)
 	_refresh_view(0.0)
+	await BuildingWarmup.prepare(self, simulation.content["buildings"], $Sun)
+	if not is_inside_tree():
+		return
+	_preparing_buildings = false
 	if online_match:
 		var presets: Dictionary = data["map"]["presets"]
 		var preset: Dictionary = presets.get(map_id, presets["small"])
 		lan.match_started.connect(_network_started.bind(preset["name"]))
 		lan.command_rejected.connect(_network_rejected)
+		lan.local_order_accepted.connect(_command_feedback)
 		$HUD/Status.text = "Ждём загрузки карты у всех игроков…"
 		lan.attach(simulation)
 
 
 func _process(delta: float) -> void:
-	if simulation == null:
+	if simulation == null or _preparing_buildings:
 		return
 	if match_menu.visible and not online_match:
 		return
@@ -420,6 +440,7 @@ func _switch_local_role() -> void:
 		return
 	_cancel_build()
 	active_player = 3 - active_player
+	builder_voice.stop()
 	tree_scan_remaining = 0.0
 	for effect: Node in tower_effects.get_children():
 		effect.queue_free()
@@ -586,7 +607,13 @@ func _issue_order(screen: Vector2, queued: bool = false) -> void:
 	var body := _body_at(screen)
 	if active_player != 2 and body != null and body.has_meta("anchor"):
 		var cell: Vector2i = body.get_meta("anchor")
-		if simulation.building_at(cell).get("kind") == "tree":
+		var building := simulation.building_at(cell)
+		if building.get("kind") == "gate" and not building["open"]:
+			var center := Rect2(simulation._building_area(cell, "gate")).get_center()
+			var accepted := _send_command({"type": "move_to", "target": center}, queued)
+			$HUD/Status.text = "" if accepted else "К воротам нет подхода"
+			return
+		if building.get("kind") == "tree":
 			var accepted := _send_command({"type": "gather_wood", "cell": cell}, queued)
 			$HUD/Status.text = "" if accepted else "К дереву нет подхода"
 			return
@@ -736,6 +763,7 @@ func _apply_settings() -> void:
 	menu_button.tooltip_text = "Меню матча · %s" % preferences.binding_label("cancel")
 	ui_sounds.volume_linear = values["interface"]
 	combat_sounds.volume_linear = values["combat"]
+	builder_voice.volume_linear = float(values["voice"]) * 0.58
 
 
 func _make_board() -> void:
@@ -756,7 +784,8 @@ func _make_board() -> void:
 	atmosphere.ambient_light_color = Color("#bcc7d0")
 	atmosphere.ambient_light_energy = 0.32
 	sun.shadow_normal_bias = 0.75
-	sun.light_angular_distance = 0.35
+	sun.light_angular_distance = 0.43
+	sun.shadow_blur = 1.08
 	sun.directional_shadow_split_1 = 0.09
 	sun.light_energy = 1.08
 	sun.directional_shadow_max_distance = minf(155.0, simulation.size)
@@ -1161,7 +1190,13 @@ func _draw_selection_route(unit: Unit, origin: Vector3, waypoints: Array = []) -
 func _refresh_crew(alpha: float) -> void:
 	for id: int in worker_bodies.keys():
 		if simulation.crew_member(id).is_empty():
-			worker_bodies[id].queue_free()
+			var body: StaticBody3D = worker_bodies[id]
+			var rig: Node3D = body.get_meta("rig")
+			if rig is Forester and body.visible and rig.unit.health <= 0.0:
+				body.get_meta("cargo").hide()
+				rig.reparent(self, true)
+				rig.fall()
+			body.queue_free()
 			worker_bodies.erase(id)
 	var crew := simulation.forestry.workers.duplicate()
 	crew.merge(simulation.engineers.crew)
@@ -1186,6 +1221,10 @@ func _refresh_crew(alpha: float) -> void:
 				new_rig = CrewModels.make_raid(body, int(unit.definition["members"]), tier)
 			elif engineer or fighter:
 				new_rig = CrewModels.make(body, engineer, tier, team)
+			elif Forester.MODELS.has(tier):
+				var forester := SceneDetails.make_forester(body, tier, team)
+				forester.unit = unit
+				new_rig = forester
 			else:
 				var clothes := team.lerp(Color("#c98d52"), 0.28)
 				new_rig = SceneDetails.make_worker(body, 1.05, clothes)
@@ -1226,14 +1265,25 @@ func _refresh_crew(alpha: float) -> void:
 				direction = Vector2(target) + Vector2(0.5, 0.5) - unit.position
 			_refresh_lumber_cargo(body, worker, alpha)
 			full_health = float(simulation.content["forestry"]["worker_health"])
-		if wolf:
-			SceneDetails.animate_wolf(body.get_meta("rig"), unit.position - unit.previous_position, worker["facing"], simulation.tick + alpha, int(worker["swing"]))
+		var rig: Node3D = body.get_meta("rig")
+		if rig is Forester:
+			rig.harvest(direction, (simulation.tick + alpha) / simulation.ticks_per_second)
+			if rig.has_saw():
+				if rig.gait == &"chop":
+					_world_sound("saw", unit.position, 800)
+			elif rig.work_contact(&"chop", 0.62 if tier == 1 else 0.56):
+				_world_sound("chop", unit.position, 215)
+		elif wolf:
+			SceneDetails.animate_wolf(rig, unit.position - unit.previous_position, worker["facing"], simulation.tick + alpha, int(worker["swing"]))
 		elif raid:
-			CrewModels.animate_raid(body.get_meta("rig"), unit.position - unit.previous_position, worker["facing"], simulation.tick + alpha, int(worker["swing"]))
+			CrewModels.animate_raid(rig, unit.position - unit.previous_position, worker["facing"], simulation.tick + alpha, int(worker["swing"]))
 		else:
-			SceneDetails.animate_unit(body.get_meta("rig"), unit.position - unit.previous_position, direction, simulation.tick + alpha)
+			SceneDetails.animate_unit(rig, unit.position - unit.previous_position, direction, simulation.tick + alpha)
+			if engineer and worker["working"] and simulation.tick >= int(body.get_meta("next_hammer", 0)):
+				_world_sound("hammer", unit.position, 175)
+				body.set_meta("next_hammer", simulation.tick + roundi(0.68 * simulation.ticks_per_second))
 			if fighter:
-				_animate_fighter(body.get_meta("rig"), worker, alpha)
+				_animate_fighter(rig, worker, alpha)
 		_update_health_bar(body, unit.health, full_health, id == selected_engineer or selected_squad.has(id))
 	for cell: Vector2i in stump_bodies.keys():
 		if not simulation.forestry.stumps.has(cell) or not simulation.building_at(cell).is_empty():
@@ -1269,7 +1319,7 @@ func _refresh_lumber_cargo(body: StaticBody3D, worker: Dictionary, alpha: float)
 		SceneDetails.make_timber_bundle(unloading)
 		body.set_meta("unloading", unloading)
 	var from: Vector2 = worker["unloaded_from"]
-	var mill: Vector2i = worker["mill"]
+	var mill: Vector2i = worker["unloaded_at"]
 	var center := simulation.hunter_building_point(mill, "mill")
 	var landing := from.lerp(center, 0.46)
 	var travel := smoothstep(0.0, 0.40, elapsed)
@@ -1329,6 +1379,8 @@ func _show_building_card() -> void:
 				stats += "   ·   Ремонт"
 		"camp":
 			stats += "\n%s · +%d золота/с" % [definition["tiers"][int(building["level"])], simulation.camp_income(building)]
+		"hunter_camp":
+			stats += "\nАртефакты до Т%d" % simulation.shop_tier()
 		"mine":
 			stats += "\n%s" % definition["tiers"][int(building["level"]) - 1]
 	if definition.has("resource"):
@@ -1419,14 +1471,18 @@ func _make_construction() -> void:
 		var width := float(definition["size"]) - 0.03
 		var shape := BoxMesh.new()
 		var height := 1.55
-		if definition.has("damage") or kind == "watch":
+		if definition.has("damage"):
 			height = 2.55
+		elif kind in ["elf_shop", "watch"]:
+			height = SceneDetails.Landmark.height(kind, 1, width)
 		elif kind == "hunter_camp":
-			height = 3.12
+			height = SceneDetails.TradeBuilding.height(kind, 1, width)
 		elif kind == "research":
 			height = SceneDetails.ResearchCenter.height(1, width)
 		elif kind == "barracks":
 			height = SceneDetails.Barracks.height(1, width)
+		elif kind == "repair":
+			height = SceneDetails.EngineerBarracks.height(1, width)
 		shape.size = Vector3(width, height, width)
 		extra_meshes[kind] = shape
 	ghost_material = _material(Color.WHITE, true)
@@ -1460,9 +1516,7 @@ func _sync_building(cell: Vector2i) -> void:
 
 
 func _shop_stage() -> int:
-	# All merchants follow the fortress visually, without gating their stock.
-	var fortress: Dictionary = simulation.buildings.get(simulation.hunter_camp, {})
-	return clampi(int(fortress.get("level", 1)), 1, SceneDetails.TradeBuilding.LODGES.size())
+	return clampi(simulation.shop_tier(), 1, SceneDetails.TradeBuilding.LODGES.size())
 
 
 func _make_building_body(cell: Vector2i, building: Dictionary, memory: bool) -> StaticBody3D:
@@ -1484,8 +1538,6 @@ func _make_building_body(cell: Vector2i, building: Dictionary, memory: bool) -> 
 		"wall":
 			var palette: Array[Color] = [Color("#967d5d"), Color("#ad9576"), Color("#97a297"), Color("#768e99"), Color("#a296c7"), Color("#92c5b8")]
 			color = palette[clampi(int(building["level"]) - 1, 0, palette.size() - 1)]
-		"elf_shop":
-			color = Color("#8aaf86")
 		"repair":
 			color = Color("#be9967")
 	var shape := BoxShape3D.new()
@@ -1496,15 +1548,19 @@ func _make_building_body(cell: Vector2i, building: Dictionary, memory: bool) -> 
 		shape.size.y = SceneDetails.ResearchCenter.height(level, minf(mesh.size.x, mesh.size.z))
 	elif kind == "barracks":
 		shape.size.y = SceneDetails.Barracks.height(level, minf(mesh.size.x, mesh.size.z))
+	elif kind == "repair":
+		shape.size.y = SceneDetails.EngineerBarracks.height(level, minf(mesh.size.x, mesh.size.z))
 	elif kind == "camp":
 		shape.size.y = SceneDetails.town_hall_height(level, minf(mesh.size.x, mesh.size.z))
 	elif kind == "mill":
 		shape.size.y = SceneDetails.SAWMILL_HEIGHT * minf(mesh.size.x, mesh.size.z)
 	elif kind == "mine":
 		shape.size.y = SceneDetails.GoldMine.height(level, minf(mesh.size.x, mesh.size.z))
-	elif kind in ["crystal", "shop"]:
+	elif kind in ["crystal", "shop", "hunter_camp"]:
 		shape.size.y = SceneDetails.TradeBuilding.height(kind, stage, minf(mesh.size.x, mesh.size.z))
-	elif definition.has("damage") or kind == "watch":
+	elif kind in ["elf_shop", "watch"]:
+		shape.size.y = SceneDetails.Landmark.height(kind, level, minf(mesh.size.x, mesh.size.z))
+	elif definition.has("damage"):
 		shape.size.y = SceneDetails.tower_height(kind, level)
 	var material := _material(_tower_color(kind) if definition.has("damage") and kind != "tower" else color)
 	var body := _add_body(shape, mesh, material, definition, shape.size.y * 0.5, kind, stage, {}, false, building.get("shop", "attack"))
@@ -1515,7 +1571,7 @@ func _make_building_body(cell: Vector2i, building: Dictionary, memory: bool) -> 
 		# Allow for the back half of the roof in the angled camera view.
 		var depth := shape.size.z if turns % 2 == 0 else shape.size.x
 		var clearance := minf(1.35, depth * 0.58) if kind not in ["gate", "wall"] else 0.0
-		if kind in ["research", "barracks"]:
+		if kind in ["research", "barracks", "repair", "hunter_camp", "elf_shop", "watch"]:
 			# The tallest details sit near the middle of the roof.
 			clearance = depth * 0.32
 		_add_health_bar(body, minf(mesh.size.x, 2.25), roof_height + 0.22 + clearance)
@@ -1534,6 +1590,9 @@ func _make_building_body(cell: Vector2i, building: Dictionary, memory: bool) -> 
 		var center := Vector2(body.position.x, body.position.z)
 		var positive := simulation.terrain.elevation(center + across)
 		var negative := simulation.terrain.elevation(center - across)
+		var frame: MeshInstance3D = body.get_node("Ironwork")
+		frame.set_instance_shader_parameter("foundation", clampf(0.08 + absf(positive-negative)*0.35, 0.08, 0.52))
+		frame.extra_cull_margin = 0.52
 		body.set_meta("gate_swing_direction", -1.0 if positive > negative + 0.08 else 1.0)
 		SceneDetails.pose_gate(body, float(building["open"]))
 	if kind == "shop":
@@ -1672,6 +1731,13 @@ func _upgrade_presentation() -> Dictionary:
 				effects.append("+15% к базовой длительности")
 	elif building["kind"] == "watch":
 		effects.append("+1 клетка к радиусу обнаружения")
+	elif building["kind"] == "hunter_camp":
+		var next_level := int(job["level"])
+		if next_level <= int(simulation.hunter_outpost["max_shop_tier"]):
+			effects.append("Открывает артефакты Т%d во всех лавках" % next_level)
+		var raid_level := int(simulation.content["military"]["goblins"]["unlock_level"])
+		if next_level >= raid_level:
+			effects.append("Открывает призыв гоблинов" if next_level == raid_level else "Усиливает гоблинов")
 	if building["kind"] == "camp":
 		var tier := int(job["level"])
 		effects.append("Новый облик: %s" % definition["tiers"][tier])
@@ -1771,6 +1837,7 @@ func _refresh_attacks(alpha: float = 0.0) -> void:
 
 
 func _refresh_tower_shots(phase: float) -> void:
+	var volley := {}
 	for shot: Dictionary in simulation.tower_shots:
 		var id: int = shot["id"]
 		if id <= last_tower_shot_id:
@@ -1790,12 +1857,21 @@ func _refresh_tower_shots(phase: float) -> void:
 			_show_tower_impact(finish, shot["kind"], id)
 			continue
 		var muzzle := SceneDetails.tower_muzzle(source)
+		var kind: String = shot["kind"]
+		var gain := _hearing_gain(Vector2(muzzle.x, muzzle.z))
+		if gain > float(volley.get(kind, 0.0)) and Time.get_ticks_msec() >= int(next_tower_sound.get(kind, 0)):
+			volley[kind] = gain
 		var projectile := TowerProjectile.new()
 		tower_effects.add_child(projectile)
 		if active_player == 2:
 			projectile.can_see = _hunter_can_see_projectile
 		projectile.arrived.connect(_show_tower_impact.bind(shot["kind"], id), CONNECT_ONE_SHOT)
 		projectile.launch(shot["kind"], muzzle, finish, victim, height, age)
+	# Keep the closest audible shot of each kind when several towers fire together.
+	var mix_gain := 1.0 / sqrt(maxi(1, volley.size()))
+	for kind: String in volley:
+		combat_sounds.play_effect(kind, volley[kind] * mix_gain, sound_random.randf_range(0.94, 1.05))
+		next_tower_sound[kind] = Time.get_ticks_msec() + 140
 
 
 func _hunter_can_see_projectile(point: Vector3) -> bool:
@@ -1845,6 +1921,10 @@ func _refresh_building_bodies() -> void:
 				node.set_meta("level", int(building["level"]))
 			if is_gate and (gate_changed or rebuild):
 				_animate_gate(node, building["open"])
+				if gate_changed and building["owner"] != active_player:
+					var point := Vector2(node.position.x, node.position.z)
+					if active_player != 2 or simulation.hunter_can_see(point):
+						_world_sound("gate", point, 250)
 				if gate_changed and node == selected_building and building["owner"] == active_player:
 					$HUD/Status.text = "Ворота открыты" if building["open"] else "Ворота закрыты"
 
@@ -1912,6 +1992,10 @@ func _refresh_visibility(alpha: float = 0.0) -> void:
 		var unit: Unit = simulation.units[player_id]
 		var visible_to_player: bool = (player_id == 2 or simulation.hunter_sees_elf(player_id)) if active_player == 2 else (player_id != 2 or simulation.elf_can_see(unit.position))
 		_set_body_visibility(body, visible_to_player)
+		if player_id != 2 and body.get_meta("rig") is SuppliedActor:
+			var builder: SuppliedActor = body.get_meta("rig")
+			if builder.work_contact(&"strike", 0.87) and visible_to_player:
+				_world_sound("chop" if simulation.gathering.has(player_id) else "hammer", unit.position, 170)
 		footprints.sample(unit, Vector2(body.position.x, body.position.z), player_id,
 			"troll" if player_id == 2 else "boot", visible_to_player)
 		if not visible_to_player and selected_player == player_id:
@@ -1937,6 +2021,9 @@ func _refresh_visibility(alpha: float = 0.0) -> void:
 		elif visible_to_player and building["kind"] == "barracks":
 			var hall: MeshInstance3D = body.get_meta("barracks_hall")
 			hall.set_instance_shader_parameter("training", float(simulation.upgrades.has(cell)))
+		elif visible_to_player and building["kind"] == "repair":
+			var workshop: SceneDetails.EngineerBarracks = body.get_node("EngineerBarracks")
+			workshop.sample(seconds + posmod(cell.x * 17 + cell.y * 11, 80) * 0.1, simulation.upgrades.get(cell, {}))
 		elif visible_to_player and building["kind"] == "mine" and int(building["level"]) >= 3:
 			var mine: SceneDetails.GoldMine = body.get_node("GoldMine")
 			mine.sample(seconds + posmod(cell.x * 17 + cell.y * 11, 61) * 0.1)
@@ -2312,6 +2399,10 @@ func _refresh_ping_markers(alpha: float) -> void:
 			if marker == null:
 				marker = _make_ping_marker()
 				ping_markers[key] = marker
+			if marker.get_meta("ping_tick", -1) != alert["from"]:
+				marker.set_meta("ping_tick", alert["from"])
+				if simulation.tick - int(alert["from"]) < simulation.ticks_per_second:
+					ui_sounds.play_effect("ping")
 			marker.position = _world(alert["point"]) + Vector3.UP * 0.12
 			var age := (simulation.tick + alpha - float(alert["from"])) / simulation.ticks_per_second
 			var pulse := 0.5 + 0.5 * sin(age * TAU * 1.5)
@@ -2369,7 +2460,7 @@ func _refresh_ability_effects() -> void:
 			ring_view.position = _world(point) + Vector3.UP * 0.12
 			effect_nodes[id] = ring_view
 			if id > played_effect_id:
-				_play_ability_sound(event["key"])
+				_play_ability_sound(event["key"], point, event["owner"])
 				played_effect_id = id
 		var node: MeshInstance3D = effect_nodes[id]
 		var phase := float(simulation.tick - int(event["from"])) / maxi(1, int(event["until"]) - int(event["from"]))
@@ -2381,9 +2472,74 @@ func _refresh_ability_effects() -> void:
 			effect_nodes.erase(id)
 
 
-func _play_ability_sound(key: String) -> void:
-	if key != "strike":
-		combat_sounds.play_effect("hit" if key in ["stun", "roar", "quake"] else "magic")
+func _play_ability_sound(key: String, point: Vector2, owner: int) -> void:
+	# Strike already produces its sound on impact.
+	if key == "strike" or _hunter_blind():
+		return
+	var gain := 1.0 if owner == active_player else _hearing_gain(point)
+	if gain <= 0.0:
+		return
+	match key:
+		"berserk", "quake", "stun":
+			combat_sounds.play_effect(key, gain)
+		"shadow", "hide":
+			combat_sounds.play_effect("shadow", gain, 0.81 if key == "shadow" else 1.12)
+		"shield", "gate_shield":
+			combat_sounds.play_effect("shield", gain)
+		"teleport", "escape":
+			combat_sounds.play_effect("blink", gain)
+		"hasten":
+			combat_sounds.play_effect("haste", gain)
+		"item", "emergency":
+			combat_sounds.play_effect("restore", gain)
+
+
+func _order_completed(owner: int, action: String) -> void:
+	if owner != active_player:
+		return
+	match action:
+		"hire_wolf":
+			ui_sounds.play_effect("howl")
+		"hire_engineer", "hire_woodcutter", "hire_infantry", "hire_champion":
+			ui_sounds.play_effect("trained")
+		"research":
+			ui_sounds.play_effect("research")
+		"elf_purchase":
+			ui_sounds.play_effect("trade")
+
+
+func _world_sound(key: String, point: Vector2, spacing_ms: int) -> void:
+	if _hunter_blind() or simulation.tick < int(next_world_sound.get(key, 0)):
+		return
+	var gain := _hearing_gain(point)
+	if gain > 0.0:
+		combat_sounds.play_effect(key, gain, sound_random.randf_range(0.94, 1.06))
+		next_world_sound[key] = simulation.tick + ceili(spacing_ms * 0.001 * simulation.ticks_per_second)
+
+
+func _hearing_gain(point: Vector2) -> float:
+	return 1.0 - smoothstep(4.0, IMPACT_HEARING_RADIUS, camera.focus.distance_to(point))
+
+
+func _refresh_footsteps() -> void:
+	var hunter: StaticBody3D = bodies.get(2)
+	var rig: SuppliedActor = hunter.get_meta("rig") if hunter != null and hunter.visible else null
+	var contact := rig.troll_foot_contact() if rig != null else -1
+	if contact == last_foot_contact:
+		return
+	last_foot_contact = contact
+	var now := Time.get_ticks_msec()
+	if contact < 0 or now < next_footstep:
+		return
+	var gain := _hearing_gain(simulation.units[2].position)
+	if gain > 0.0:
+		footstep_variant = (footstep_variant + sound_random.randi_range(1, 2)) % 3
+		combat_sounds.play_effect("step-%d" % (footstep_variant + 1), gain, sound_random.randf_range(0.93, 1.04))
+		next_footstep = now + 125
+
+
+func _builder_active() -> bool:
+	return active_player != 2 and not spectator and not simulation.warband.champions.has(active_player)
 
 
 func _hunter_blind() -> bool:
@@ -2391,6 +2547,7 @@ func _hunter_blind() -> bool:
 
 
 func _refresh_combat_sounds() -> void:
+	builder_voice.check_alerts(simulation, active_player, _builder_active())
 	if active_player == 2 and simulation.hero.level > last_hunter_level:
 		ui_sounds.play_effect("level_up")
 	last_hunter_level = simulation.hero.level
@@ -2401,13 +2558,13 @@ func _refresh_combat_sounds() -> void:
 			continue
 		last_combat_audio_id = int(event["id"])
 		var point: Vector2 = event["point"]
+		if event["key"] in ["blade", "bite", "collapse"]:
+			if simulation.hunter_can_see(point) if active_player == 2 else simulation.elf_can_see(point):
+				_world_sound(event["key"], point, 140)
+			continue
 		if event["gate_owner"] == active_player or camera.focus.distance_squared_to(point) <= IMPACT_HEARING_RADIUS * IMPACT_HEARING_RADIUS:
 			combat_sounds.play_effect(event["key"])
-	if simulation.tick != last_tower_audio_tick and not simulation.firing_towers.is_empty():
-		var hunter: StaticBody3D = bodies.get(2)
-		if hunter != null and hunter.visible:
-			combat_sounds.play_effect("tower")
-			last_tower_audio_tick = simulation.tick
+	_refresh_footsteps()
 
 
 func _elf_panel_action(key: String) -> void:
@@ -2484,6 +2641,8 @@ func _refresh_income_popups(alpha: float) -> void:
 		if label == null:
 			label = Label3D.new()
 			var resource: String = award.get("resource", "gold")
+			if resource == "wood" and age < 0.5:
+				_world_sound("timber", Vector2(body.position.x, body.position.z), 300)
 			var suffix: String = {"wood": " др.", "crystals": " кр."}.get(resource, "")
 			label.text = "+%d%s" % [int(award["amount"]), suffix]
 			label.font_size = 36
@@ -2595,18 +2754,29 @@ func _refresh_hunter_impacts() -> void:
 func _send_command(command: Dictionary, queued: bool = false) -> bool:
 	if queued:
 		command["queued"] = true
-	var accepted: bool
 	if online_match:
-		accepted = get_node("/root/LanSession").issue(command)
-	else:
-		accepted = simulation.apply_command(active_player, command)
+		return get_node("/root/LanSession").issue(command)
+	var accepted := simulation.apply_command(active_player, command)
 	if accepted:
-		match command.get("type"):
-			"toggle_gate":
-				ui_sounds.play_effect("gate")
-			"move_to", "attack_move", "group_order", "attack", "gather_wood", "repair", "visit_shop", "build_structure", "place_wall", "build_camp", "build_gate", "build_tower":
-				ui_sounds.play_effect("command")
+		_command_feedback(command)
 	return accepted
+
+
+func _command_feedback(command: Dictionary) -> void:
+	var order := str(command.get("type", ""))
+	if _builder_active() and builder_voice.acknowledge(order):
+		return
+	match order:
+		"buy_item", "sell_item", "buy_stat":
+			ui_sounds.play_effect("trade")
+		"craft":
+			ui_sounds.play_effect("forge")
+		"summon_goblins":
+			ui_sounds.play_effect("trained", 1.0, 0.75)
+		"toggle_gate":
+			ui_sounds.play_effect("gate")
+		"move_to", "attack_move", "group_order", "attack", "gather_wood", "repair", "visit_shop", "build_structure", "place_wall", "build_camp", "build_gate", "build_tower":
+			ui_sounds.play_effect("command")
 
 
 func _send_hunter_command(command: Dictionary) -> bool:

@@ -4,7 +4,10 @@ const FactionArt := preload("res://view/faction_art.gd")
 
 const ROSTER := preload("res://view/roster_resources.png")
 const COMPANY := preload("res://view/hud_art/company_portraits.jpg")
+const FORESTERS := preload("res://view/hud_art/forester_portraits.png")
+const FORESTER_TILES := ["woodcutter_1", "woodcutter_2", "woodcutter_3"]
 const BUILDINGS := preload("res://view/hud_art/human_buildings.png")
+const LANDMARKS := preload("res://view/hud_art/celestial.png")
 const ORDERS := preload("res://view/hud_art/human_orders.png")
 const ORDER_TILES := [
 	"study:damage", "study:rate", "study:armor", "study:repair", "study:economy",
@@ -27,7 +30,6 @@ const RESOURCES := {
 	"resource_crystals": preload("res://view/art/crystals.png"),
 }
 const TILES := {
-	"woodcutter": Vector2i(0, 0), "master_woodcutter": Vector2i(1, 0),
 	"infantry_1": Vector2i(2, 0), "infantry_2": Vector2i(0, 1),
 	"infantry_3": Vector2i(1, 1), "infantry_4": Vector2i(2, 1),
 }
@@ -51,7 +53,7 @@ func _ready() -> void:
 static func crew_portrait(kind: String, tier: int) -> String:
 	match kind:
 		"woodcutter":
-			return "master_woodcutter" if tier >= 3 else "woodcutter"
+			return FORESTER_TILES[clampi(tier, 1, 3) - 1]
 		"infantry":
 			return "infantry_%d" % clampi(tier, 1, 4)
 		"engineer":
@@ -81,12 +83,18 @@ func _draw() -> void:
 		if picture != null:
 			var extent := picture.get_size()
 			var crop := window.size * minf(extent.x / size.x, extent.y / size.y)
+			# The foresters' painted borders belong on the buttons. The HUD has its own frame.
+			if mark in FORESTER_TILES:
+				crop *= 0.92
 			draw_texture_rect_region(picture, window, Rect2((extent - crop) * 0.5, crop))
 			return
 	var scale_factor := minf(size.x, size.y) / 48.0
 	draw_set_transform((size - Vector2.ONE * scale_factor * 48.0) * 0.5, 0.0, Vector2.ONE * scale_factor)
 	if RESOURCES.has(mark):
 		draw_texture_rect(RESOURCES[mark], Rect2(0, 0, 48, 48), false)
+		return
+	if mark in FORESTER_TILES:
+		draw_texture_rect(picture, Rect2(0, 0, 48, 48), false)
 		return
 	if framed:
 		draw_rect(Rect2(0, 0, 48, 48), Color("#1a292d"))
@@ -269,9 +277,16 @@ static func roster_image(key: String) -> AtlasTexture:
 	if TILES.has(key):
 		sheet = ROSTER
 		cell = TILES[key]
+	elif key in FORESTER_TILES:
+		sheet = FORESTERS
+		cell = Vector2i(FORESTER_TILES.find(key), 0)
 	elif COMPANY_TILES.has(key):
 		sheet = COMPANY
 		cell = COMPANY_TILES[key]
+	elif key in ["elf_shop", "watch"]:
+		sheet = LANDMARKS
+		columns = 2
+		cell = Vector2i(int(key == "watch"), 0)
 	elif key in BUILDING_TILES or key in ORDER_TILES:
 		var building := key in BUILDING_TILES
 		sheet = BUILDINGS if building else ORDERS

@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal order_completed(owner: int, action: String)
+
 const Terrain = preload("res://simulation/terrain.gd")
 const HeroProgress = preload("res://simulation/hero_progress.gd")
 const Unit = preload("res://simulation/unit_state.gd")
@@ -92,6 +94,7 @@ var _occupied: Dictionary = {}
 var units: Dictionary = {}
 var content: Dictionary
 var _grids: Dictionary = {}
+var _changed_areas: Array[Rect2i] = []
 var _hunter_scouting: bool = false
 var _hunter_contact: Dictionary = {}
 
@@ -139,7 +142,6 @@ func _init(definitions: Dictionary, bot_count: int = 0, map_seed: int = 0, map_i
 			gold[player_id] = TEST_STARTING_RESOURCES
 			wood[player_id] = TEST_STARTING_RESOURCES
 			crystals[player_id] = TEST_STARTING_RESOURCES
-	_rebuild_routes()
 	_update_hunter_memory()
 	_update_elf_exploration()
 
@@ -286,7 +288,13 @@ func _apply_order(player_id: int, command: Dictionary) -> bool:
 				hunter_attack.clear()
 				_swing_order.clear()
 			elif not _move_to(unit, target):
-				return false
+				# A click on a closed leaf orders the builder to the nearest reachable side.
+				var gate := building_at(Vector2i(target))
+				if gate.get("kind") != "gate" or gate["open"]:
+					return false
+				var entrance := _building_area(building_anchor(Vector2i(target)), "gate")
+				if not _approach_construction(unit, entrance):
+					return false
 			warband.clear_champion_order(player_id)
 			_cancel_construction(player_id)
 			gathering.erase(player_id)
@@ -663,6 +671,12 @@ func _add_building(anchor: Vector2i, kind: String, owner: int, turns: int = 0) -
 		"health": float(definition.get("health", 0))}
 	if kind == "tree":
 		buildings[anchor]["wood"] = int(definition["wood"])
+	elif kind == "mill":
+		forestry.add_mill(anchor, owner)
+	elif kind == "gate":
+		buildings[anchor]["open"] = false
+	if not _grids.is_empty():
+		_changed_areas.append(area)
 	for z: int in range(area.size.y):
 		for x: int in range(area.size.x):
 			_occupied[anchor + Vector2i(x, z)] = anchor
@@ -670,6 +684,7 @@ func _add_building(anchor: Vector2i, kind: String, owner: int, turns: int = 0) -
 
 func _remove_building(anchor: Vector2i) -> void:
 	var area := _building_area(anchor, buildings[anchor]["kind"])
+	_changed_areas.append(area)
 	for z: int in range(area.size.y):
 		for x: int in range(area.size.x):
 			_occupied.erase(anchor + Vector2i(x, z))
@@ -792,18 +807,24 @@ func _camp_exists(player_id: int) -> bool:
 
 
 func _approach_construction(unit: Unit, area: Rect2i) -> bool:
+	var best := _approach_route(unit, area, _live_units())
+	return not best.is_empty() and _move_to(unit, unit.center(best.back()))
+
+
+# Compare reachable entrances without changing the unit's current order.
+func _approach_route(unit: Unit, area: Rect2i, crowd: Array[Unit], best_distance: float = INF) -> Array[Vector2i]:
 	var grid: AStarGrid2D = _grids[unit.size]
 	var start := unit.anchor
 	if unit.position != unit.center(start) and not unit.path.is_empty():
 		start = unit.path[0]
 	var search := area.grow(1)
-	var crowd := _live_units()
 	var best: Array[Vector2i] = []
-	var best_distance := INF
 	for z: int in range(search.position.y, search.end.y):
 		for x: int in range(search.position.x, search.end.x):
 			var candidate := Vector2i(x, z)
 			if not grid.is_in_boundsv(candidate) or grid.is_point_solid(candidate):
+				continue
+			if start.distance_to(candidate) >= best_distance:
 				continue
 			if not _beside_construction(unit.center(candidate), area):
 				continue
@@ -814,9 +835,7 @@ func _approach_construction(unit: Unit, area: Rect2i) -> bool:
 			if distance < best_distance:
 				best_distance = distance
 				best = route
-	if best.is_empty():
-		return false
-	return _move_to(unit, unit.center(best.back()))
+	return best
 
 
 func _beside_construction(point: Vector2, area: Rect2i) -> bool:
@@ -851,9 +870,7 @@ func _step_construction() -> void:
 			continue
 		var kind: String = project["kind"]
 		_add_building(area.position, kind, player_id, int(project["turns"]))
-		if kind == "gate":
-			buildings[area.position]["open"] = false
-		elif kind == "camp":
+		if kind == "camp":
 			_camp_built_by[player_id] = true
 		construction.erase(player_id)
 		_rebuild_routes()
@@ -883,14 +900,37 @@ func _toggle_gate(player_id: int, cell: Vector2i) -> bool:
 	if building["open"] and not _unit_obstruction(_building_area(building_anchor(cell), "gate")).is_empty():
 		return false
 	building["open"] = not building["open"]
+	_changed_areas.append(_building_area(building_anchor(cell), "gate"))
 	_rebuild_routes()
 	_update_hunter_memory()
 	return true
 
 
+func _footprint_blocked(anchor: Vector2i, footprint: int) -> bool:
+	for z: int in range(anchor.y, anchor.y + footprint):
+		for x: int in range(anchor.x, anchor.x + footprint):
+			var tile := Vector2i(x, z)
+			if terrain.cliffs.has(tile):
+				return true
+			if _occupied.has(tile):
+				var building: Dictionary = buildings[_occupied[tile]]
+				if building["kind"] != "gate" or not building["open"]:
+					return true
+	return false
+
+
 func _rebuild_routes() -> void:
+	# A wider unit can overlap a changed cell from the preceding row or column.
+	# Recheck the whole footprint so removing a building never clears a nearby cliff.
 	for footprint: int in _grids:
-		_grids[footprint] = _make_grid(footprint)
+		var grid: AStarGrid2D = _grids[footprint]
+		for area: Rect2i in _changed_areas:
+			var affected := area.grow_individual(footprint - 1, footprint - 1, 0, 0).intersection(grid.region)
+			for z: int in range(affected.position.y, affected.end.y):
+				for x: int in range(affected.position.x, affected.end.x):
+					var anchor := Vector2i(x, z)
+					grid.set_point_solid(anchor, _footprint_blocked(anchor, footprint))
+	_changed_areas.clear()
 	for player_id: int in units:
 		var unit: Unit = units[player_id]
 		if player_id == 2 and _hunter_scouting:
@@ -1056,6 +1096,7 @@ func _start_building_order(cell: Vector2i) -> void:
 		if action == "elf_purchase":
 			if not _base_action(owner, action, cell, key):
 				return
+			order_completed.emit(owner, action)
 		else:
 			upgrades[cell] = order
 	orders.pop_front()
@@ -1176,6 +1217,8 @@ func _step_development() -> void:
 			"hire_champion":
 				if not can_recruit_champion(int(key)):
 					_pay(int(job["owner"]), job["price"], -1)
+					upgrades.erase(cell)
+					continue
 				elif not _spawn_champion(cell, int(key)):
 					continue
 			"upgrade":
@@ -1184,6 +1227,7 @@ func _step_development() -> void:
 				var bonus := float(definition.get("upgrade_health", 0.0))
 				building["health"] += bonus
 		upgrades.erase(cell)
+		order_completed.emit(int(building["owner"]), job["job"])
 
 
 func research_rank(player_id: int, key: String) -> int:
@@ -1387,8 +1431,15 @@ func inside_outpost(point: Vector2) -> bool:
 	return point.distance_squared_to(outpost_center()) <= radius * radius
 
 
-func shop_unlock_level(tier: int) -> int:
-	return int(hunter_outpost["tier_levels"][str(tier)])
+func shop_tier() -> int:
+	var camp: Dictionary = buildings.get(hunter_camp, {})
+	return mini(int(camp.get("level", 0)), int(hunter_outpost["max_shop_tier"]))
+
+
+func shop_tier_error(tier: int) -> String:
+	if tier > shop_tier():
+		return "Улучши крепость тролля до Т%d" % tier
+	return ""
 
 
 func item_tier(definition: Dictionary) -> int:
@@ -1440,9 +1491,9 @@ func item_buy_error(item: String, slot: int = -1) -> String:
 		return "Собирается из компонентов"
 	if not shop_in_range(definition["shop"]):
 		return "Подойди к нужной лавке"
-	var level := shop_unlock_level(item_tier(definition))
-	if hero.level < level:
-		return "Требуется уровень %d" % level
+	var requirement := shop_tier_error(item_tier(definition))
+	if not requirement.is_empty():
+		return requirement
 	if hunter_inventory.has(item) and not definition.has("consume"):
 		return "Этот артефакт уже в сумке"
 	if slot == -1:
@@ -1845,6 +1896,8 @@ func _hit_structure(anchor: Vector2i, damage: float, magical: bool = false, impa
 		return
 	if gate_owner != 0:
 		_record_combat_audio("gate_break", center, gate_owner)
+	else:
+		_record_combat_audio("collapse", center)
 	var tower: bool = content["buildings"][building["kind"]].has("damage")
 	hero.earn(float(content["hero"]["tower_destroy_xp"] if tower else content["hero"]["structure_destroy_xp"]))
 	gold[2] += 8 if tower else 4
@@ -2225,9 +2278,9 @@ func craft_error(item: String, slot: int = -1) -> String:
 		return "Выбери пустую ячейку или один из компонентов"
 	if not shop_in_range(definition["shop"]):
 		return "Подойди к лавке"
-	var level := shop_unlock_level(item_tier(definition))
-	if hero.level < level:
-		return "Требуется уровень %d" % level
+	var requirement := shop_tier_error(item_tier(definition))
+	if not requirement.is_empty():
+		return requirement
 	if hunter_inventory.has(item):
 		return "Артефакт уже в сумке"
 	if gold[2] < int(definition["cost"]):
@@ -2454,7 +2507,7 @@ func _add_ping(player_id: int, point: Vector2) -> bool:
 
 
 func _attack_alert(key: Variant, point: Vector2, owner: int) -> void:
-	alerts[key] = {"point": point, "until": tick + _ticks(4), "kind": "attack", "owner": owner}
+	alerts[key] = {"point": point, "from": tick, "until": tick + _ticks(4), "kind": "attack", "owner": owner}
 
 
 func alert_visible(alert: Dictionary, viewer: int) -> bool:
@@ -2779,9 +2832,9 @@ func combat_target_visible(owner: int, order: Dictionary) -> bool:
 	return _attack_visible(order, area) if owner == 2 else elf_can_see(area.get_center())
 
 
-func resolve_unit_attack(owner: int, order: Dictionary, damage: float) -> void:
-	if owner == 2 and not order.has("cell"):
-		_record_combat_audio("hit", _attack_area(order).get_center())
+func resolve_unit_attack(owner: int, order: Dictionary, damage: float, kind: String = "") -> void:
+	if not order.has("cell") or owner != 2:
+		_record_combat_audio("bite" if kind == "wolf" else "blade", _attack_area(order).get_center())
 	if order.has("target_player"):
 		if owner == 2:
 			_hit_elf(int(order["target_player"]), damage)

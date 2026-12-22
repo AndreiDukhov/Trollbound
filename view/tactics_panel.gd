@@ -24,7 +24,7 @@ var balances: Dictionary = {}
 
 const TITLES := {
 	"build": "Строительство", "skills": "Способности", "stats": "Характеристики", "stat_shop": "Характеристики",
-	"research": "Исследовательский центр", "elf_shop": "Лавка людей",
+	"research": "Исследовательский центр", "elf_shop": "Волшебная лавка",
 	"specialize": "Специализация башни", "engineers": "Казарма инженеров", "woodcutters": "Наём лесорубов", "infantry": "Наём пехоты", "wolves": "Наём волков", "champions": "Призыв героя"
 }
 const STAT_LABELS := {
@@ -318,7 +318,7 @@ func refresh() -> void:
 				_job_button(button, "Игрок %s" % key, description, "hire_champion", key)
 			"woodcutters":
 				var tier: Dictionary = state.content["forestry"]["tiers"][key]
-				var description := "Груз до %d древесины · рубит %d ед./с.\nДревесина поступает при доставке на лесопилку." % [
+				var description := "Груз до %d древесины · рубит %d ед./с.\nСдаёт древесину на ближайшую доступную лесопилку игрока." % [
 					tier["load"], tier["chop_per_second"]]
 				var name := "%s · %d др. за рейс" % [tier["name"], tier["load"]]
 				_job_button(button, name, description, "hire_woodcutter", key)

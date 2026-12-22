@@ -328,7 +328,7 @@ func _strike(state, member: Dictionary, order: Dictionary, area: Rect2) -> void:
 	member["next_hit"] = state.tick + state._ticks(float(unit.definition["interval"]))
 	member["swing"] = state.tick
 	member["facing"] = area.get_center() - unit.position
-	state.resolve_unit_attack(int(member["owner"]), order, float(unit.definition["damage"]))
+	state.resolve_unit_attack(int(member["owner"]), order, float(unit.definition["damage"]), member["kind"])
 
 
 func _left_auto_range(state, unit: Unit, area: Rect2, order: Dictionary) -> bool:

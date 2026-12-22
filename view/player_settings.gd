@@ -8,7 +8,7 @@ const ElfAppearance := preload("res://data/elf_appearance.gd")
 const BINDING_REVISION := 1
 const LEGACY_PING_DEFAULTS := {"ping": -MOUSE_BUTTON_MIDDLE, "camera_drag": KEY_SPACE, "call_champion": KEY_N}
 const DEFAULTS := {
-	"master": 0.85, "interface": 0.75, "combat": 0.9,
+	"master": 0.85, "interface": 0.75, "combat": 0.9, "voice": 0.7,
 	"camera_speed": 1.0, "edge_scroll": true, "invert_zoom": false,
 	"arrow_keys": true, "fullscreen": false
 }
@@ -32,7 +32,7 @@ func _ready() -> void:
 			var value: Variant = file.get_value("game", key, DEFAULTS[key])
 			if typeof(value) == typeof(DEFAULTS[key]):
 				values[key] = value
-	for key: String in ["master", "interface", "combat"]:
+	for key: String in ["master", "interface", "combat", "voice"]:
 		values[key] = clampf(float(values[key]), 0.0, 1.0)
 	values["camera_speed"] = clampf(float(values["camera_speed"]), 0.4, 2.0)
 	_apply()

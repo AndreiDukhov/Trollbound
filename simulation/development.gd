@@ -132,7 +132,7 @@ static func plan(state, owner: int, cell: Vector2i, action: String, key: String,
 		"elf_purchase":
 			var item: Dictionary = state.content["elf_supplies"].get(key, {})
 			if kind != "elf_shop" or item.is_empty():
-				return {"error": "Выбери лавку людей"}
+				return {"error": "Выбери волшебную лавку"}
 			if not state.elf_bag_has_space(owner, projected):
 				return {"error": "Инвентарь заполнен"}
 			duration = 0

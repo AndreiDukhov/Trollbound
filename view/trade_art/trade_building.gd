@@ -1,5 +1,6 @@
 extends Node3D
 
+const HEARTH := preload("res://view/trade_art/hearth_1.gltf")
 const QUARRIES := [
 	preload("res://view/trade_art/quarry_1.gltf"),
 	preload("res://view/trade_art/quarry_2.gltf"),
@@ -14,6 +15,14 @@ const LODGES := [
 	preload("res://view/trade_art/lodge_3.gltf"),
 	preload("res://view/trade_art/lodge_4.gltf"),
 	preload("res://view/trade_art/lodge_5.gltf"),
+]
+const STRONGHOLDS := [
+	preload("res://view/trade_art/stronghold_1.gltf"),
+	preload("res://view/trade_art/stronghold_2.gltf"),
+	preload("res://view/trade_art/stronghold_3.gltf"),
+	preload("res://view/trade_art/stronghold_4.gltf"),
+	preload("res://view/trade_art/stronghold_5.gltf"),
+	preload("res://view/trade_art/stronghold_6.gltf"),
 ]
 const NOISE := preload("res://view/town_hall/fire/Textures/T_VFX_Noise_03.tga")
 const ELIXIR := preload("res://view/element_tower/elixir.gdshader")
@@ -31,14 +40,20 @@ var _core_y: float
 
 
 static func height(kind: String, level: int, width: float) -> float:
-	if kind == "shop":
-		return SHOP_SCALE * width * [0.704, 0.991, 1.051, 1.063, 1.257][level - 1]
+	if kind in ["shop", "hunter_camp"]:
+		var span := width * SHOP_SCALE if kind == "shop" else width
+		return span * [0.704, 0.991, 1.051, 1.063, 1.257, 1.348][level - 1]
 	return width * [0.681, 0.755, 0.829, 0.903, 0.977, 1.314][level - 1]
 
 
 func assemble(kind: String, level: int, width: float, shop: String) -> void:
 	var is_shop := kind == "shop"
-	var stage: PackedScene = LODGES[level - 1] if is_shop else QUARRIES[level - 1]
+	var stages := QUARRIES
+	if is_shop:
+		stages = LODGES
+	elif kind == "hunter_camp":
+		stages = STRONGHOLDS
+	var stage: PackedScene = stages[level - 1]
 	var model: Node3D = stage.instantiate()
 	model.name = "Tier%d" % level
 	scale = Vector3.ONE * width * (SHOP_SCALE if is_shop else 1.0)
@@ -46,7 +61,7 @@ func assemble(kind: String, level: int, width: float, shop: String) -> void:
 		for key: String in ["attack", "survival", "speed"]:
 			if key != shop:
 				model.get_node(key.capitalize()).free()
-	else:
+	elif kind == "crystal":
 		_cart = model.get_node("Cart")
 		_cable = model.get_node_or_null("Cable")
 		_bucket = model.get_node_or_null("Bucket")
@@ -56,6 +71,24 @@ func assemble(kind: String, level: int, width: float, shop: String) -> void:
 		if _core:
 			_core_y = _core.position.y
 		sample(0.0)
+	_prepare_materials(model)
+	for socket in model.find_children("Flame*", "Node3D", false, false):
+		_add_fire(socket)
+	add_child(model)
+
+
+static func make_hearth(parent: Node3D, radius: float) -> void:
+	var hearth := HEARTH.instantiate() as Node3D
+	hearth.scale = Vector3.ONE * (radius * 2.0)
+	_prepare_materials(hearth)
+	var embers := Node3D.new()
+	embers.position.y = 0.045
+	hearth.add_child(embers)
+	_add_fire(embers)
+	parent.add_child(hearth)
+
+
+static func _prepare_materials(model: Node3D) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", false, false):
 		for index in part.mesh.get_surface_count():
 			var material := part.mesh.surface_get_material(index) as StandardMaterial3D
@@ -70,9 +103,6 @@ func assemble(kind: String, level: int, width: float, shop: String) -> void:
 					material.emission_enabled = true
 					material.emission = Color("#ff8a14")
 					material.emission_energy_multiplier = 1.4
-	for socket in model.find_children("Flame*", "Node3D", false, false):
-		_add_fire(socket)
-	add_child(model)
 
 
 static func _finish(key: String) -> ShaderMaterial:

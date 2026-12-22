@@ -6,70 +6,75 @@ const RECORDINGS := {
 	"artifact_drag": preload("res://audio/artifact-drag.mp3"),
 	"gate_break": preload("res://audio/gate-break.mp3"),
 	"level_up": preload("res://audio/level-up.mp3"),
+	"step-1": preload("res://audio/battle/step-1.wav"),
+	"step-2": preload("res://audio/battle/step-2.wav"),
+	"step-3": preload("res://audio/battle/step-3.wav"),
+	"berserk": preload("res://audio/battle/berserk.wav"),
+	"tower": preload("res://audio/battle/ballista.wav"),
+	"cannon": preload("res://audio/battle/cannon.wav"),
+	"frost": preload("res://audio/battle/frost.wav"),
+	"fire": preload("res://audio/battle/fire.wav"),
+	"poison": preload("res://audio/battle/poison.wav"),
+	"arcane": preload("res://audio/battle/arcane.wav"),
+	"select": preload("res://audio/world/select.wav"),
+	"command": preload("res://audio/world/command.wav"),
+	"build": preload("res://audio/world/build.wav"),
+	"upgrade": preload("res://audio/world/upgrade.wav"),
+	"gate": preload("res://audio/world/gate.wav"),
+	"hit": preload("res://audio/world/hit.wav"),
+	"collapse": preload("res://audio/world/collapse.wav"),
+	"blade": preload("res://audio/world/blade.wav"),
+	"bite": preload("res://audio/world/bite.wav"),
+	"howl": preload("res://audio/world/howl.wav"),
+	"trained": preload("res://audio/world/trained.wav"),
+	"hammer": preload("res://audio/world/hammer.wav"),
+	"chop": preload("res://audio/world/chop.wav"),
+	"saw": preload("res://audio/world/saw.wav"),
+	"timber": preload("res://audio/world/timber.wav"),
+	"research": preload("res://audio/world/research.wav"),
+	"trade": preload("res://audio/world/trade.wav"),
+	"forge": preload("res://audio/world/forge.wav"),
+	"ping": preload("res://audio/world/ping.wav"),
+	"shield": preload("res://audio/world/shield.wav"),
+	"restore": preload("res://audio/world/restore.wav"),
+	"shadow": preload("res://audio/world/shadow.wav"),
+	"haste": preload("res://audio/world/haste.wav"),
+	"blink": preload("res://audio/world/blink.wav"),
+	"stun": preload("res://audio/world/stun.wav"),
+	"quake": preload("res://audio/world/quake.wav"),
 }
-const GAINS := {"troll_hit": 0.22, "release": 0.65}
+const GAINS := {
+	"troll_hit": 0.22, "release": 0.65, "berserk": 0.48,
+	"step-1": 0.24, "step-2": 0.24, "step-3": 0.24,
+	"tower": 0.22, "cannon": 0.38, "frost": 0.17,
+	"fire": 0.29, "poison": 0.18, "arcane": 0.22,
+	"select": 0.21, "command": 0.23, "build": 0.34, "upgrade": 0.28,
+	"gate": 0.31, "hit": 0.23, "collapse": 0.34, "blade": 0.19,
+	"bite": 0.25, "howl": 0.32, "trained": 0.26, "hammer": 0.15,
+	"chop": 0.19, "saw": 0.11, "timber": 0.21, "research": 0.27,
+	"trade": 0.28, "forge": 0.29, "ping": 0.26, "shield": 0.29,
+	"restore": 0.26, "shadow": 0.23, "haste": 0.24, "blink": 0.32,
+	"stun": 0.32, "quake": 0.43,
+}
 
 var players: Dictionary = {}
 var volume_linear: float = 1.0:
 	set(value):
 		volume_linear = value
 		for key: String in players:
-			players[key].volume_linear = volume_linear * float(GAINS.get(key, 1.0))
+			players[key].volume_linear = volume_linear * float(players[key].get_meta("gain"))
 
 
-func play_effect(key: String) -> void:
+func play_effect(key: String, attenuation := 1.0, pitch := 1.0) -> void:
 	var player: AudioStreamPlayer = players.get(key)
 	if player == null:
 		player = AudioStreamPlayer.new()
-		player.stream = RECORDINGS[key] if RECORDINGS.has(key) else _synthesize(key)
-		player.volume_linear = volume_linear * float(GAINS.get(key, 1.0))
+		player.stream = RECORDINGS[key]
 		player.max_polyphony = 2 if key in ["troll_hit", "gate_break"] else 1
 		add_child(player)
 		players[key] = player
+	var gain := attenuation * float(GAINS.get(key, 1.0))
+	player.set_meta("gain", gain)
+	player.volume_linear = volume_linear * gain
+	player.pitch_scale = pitch
 	player.play()
-
-
-func _synthesize(key: String) -> AudioStreamWAV:
-	# Short contact sounds: an impact excites decaying material resonances and broadband friction.
-	var preset: Array = {
-		"select": [0.075, [840, 1770, 3100], 0.021, 0.38, [0.0]],
-		"command": [0.095, [490, 1020, 2140], 0.032, 0.41, [0.0]],
-		"build": [0.29, [216, 531, 970], 0.048, 0.62, [0.0, 0.115, 0.19]],
-		"upgrade": [0.39, [910, 1840, 2820], 0.090, 0.33, [0.0, 0.108]],
-		"gate": [0.49, [113, 265, 531], 0.125, 0.82, [0.0, 0.04, 0.21, 0.36]],
-		"hit": [0.18, [103, 310, 742], 0.043, 0.75, [0.0, 0.018]],
-		"tower": [0.17, [320, 878, 1984], 0.038, 0.77, [0.0, 0.051]],
-		"magic": [0.29, [315, 677, 1263], 0.081, 0.49, [0.0, 0.064]]
-	}.get(key, [0.1, [440, 700, 1510], 0.028, 0.32, [0.0]])
-	var rate := 22050
-	var length := roundi(float(preset[0]) * rate)
-	var bytes := PackedByteArray()
-	bytes.resize(length * 2)
-	var random := RandomNumberGenerator.new()
-	random.seed = hash(key)
-	var noise_low := 0.0
-	var sustain := float(preset[2])
-	for index: int in range(length):
-		var time := float(index) / rate
-		var noise := random.randf_range(-1, 1)
-		noise_low = lerpf(noise_low, noise, 0.21)
-		var sum := 0.0
-		for impact: float in preset[4]:
-			var elapsed := time - impact
-			if elapsed < 0.0:
-				break
-			var attack := minf(elapsed * 2600, 1.0)
-			var detail := 0.0
-			for mode: int in range(preset[1].size()):
-				var frequency := float(preset[1][mode])
-				var damping := exp(-elapsed * (1.0 + mode * 0.37) / sustain)
-				detail += sin(TAU * frequency * elapsed) * damping / (2.5 + mode * 2)
-			var friction := (0.67 * noise_low + 0.33 * noise) * exp(-elapsed / (sustain * 0.48))
-			sum += attack * (detail + friction * float(preset[3])) / (1.0 + impact * 2.4)
-		var tail := clampf(float(length - index) / (rate * 0.031), 0, 1)
-		bytes.encode_s16(index * 2, roundi(clampf(sum * tail * 0.72, -0.98, 0.98) * 26000))
-	var sample := AudioStreamWAV.new()
-	sample.format = AudioStreamWAV.FORMAT_16_BITS
-	sample.mix_rate = rate
-	sample.data = bytes
-	return sample
