@@ -1622,7 +1622,7 @@ func _order_hunter_attack(command: Dictionary) -> bool:
 	if not area.has_area() or not combat_target_visible(2, order):
 		return false
 	var hunter: Unit = units[2]
-	if not _approach_target(hunter, area, float(hunter.definition["attack_range"])):
+	if not _approach_target(hunter, area, float(hunter.definition["attack_range"]), order):
 		return false
 	_hunter_scouting = false
 	hunter_attack = order
@@ -1650,7 +1650,39 @@ func _distance_to_area(point: Vector2, area: Rect2) -> float:
 	return point.distance_squared_to(point.clamp(area.position, area.end))
 
 
-func _approach_target(hunter: Unit, area: Rect2, reach: float) -> bool:
+func _can_melee(point: Vector2, area: Rect2, order: Dictionary) -> bool:
+	if not _can_strike_height(point, area):
+		return false
+	# Non-combat approaches (shops) only check elevation.
+	if order.is_empty():
+		return true
+	var target: Vector2i = order.get("cell", Vector2i(-1, -1))
+	var end := area.get_center()
+	if target.x >= 0:
+		target = building_anchor(target)
+		# Strike the near face of a building, including the gate itself.
+		var inset := area.grow(-0.001)
+		end = point.clamp(inset.position, inset.end)
+	var first := Vector2i(point.min(end).floor())
+	var last := Vector2i(point.max(end).floor())
+	# The bounding box covers the two grid axes. Test the remaining separating
+	# axis perpendicular to the swing, including diagonal corner contacts.
+	var normal := (end - point).orthogonal()
+	var half_span := (absf(normal.x) + absf(normal.y)) * 0.5
+	for y: int in range(first.y, last.y + 1):
+		for x: int in range(first.x, last.x + 1):
+			var anchor: Variant = _occupied.get(Vector2i(x, y))
+			if anchor == null or anchor == target:
+				continue
+			var obstacle: Dictionary = buildings[anchor]
+			if obstacle["kind"] != "wall" and not (obstacle["kind"] == "gate" and not obstacle["open"]):
+				continue
+			if absf(normal.dot(Vector2(x + 0.5, y + 0.5) - point)) <= half_span + 0.00001:
+				return false
+	return true
+
+
+func _approach_target(hunter: Unit, area: Rect2, reach: float, order: Dictionary = {}) -> bool:
 	var grid: AStarGrid2D = _grids[hunter.size]
 	var start := hunter.anchor
 	var midway := hunter.position != hunter.center(start) and not hunter.path.is_empty()
@@ -1665,7 +1697,7 @@ func _approach_target(hunter: Unit, area: Rect2, reach: float) -> bool:
 			var anchor := Vector2i(x, z)
 			if not grid.is_in_boundsv(anchor) or grid.is_point_solid(anchor):
 				continue
-			if _distance_to_area(hunter.center(anchor), area) > reach * reach or not _can_strike_height(hunter.center(anchor), area):
+			if _distance_to_area(hunter.center(anchor), area) > reach * reach or not _can_melee(hunter.center(anchor), area, order):
 				continue
 			if _occupied_by_units(Rect2i(anchor, Vector2i.ONE * hunter.size), hunter, crowd):
 				continue
@@ -1724,8 +1756,8 @@ func _step_hunter() -> void:
 	if not area.has_area() or not combat_target_visible(2, hunter_attack):
 		hunter_attack.clear()
 		return
-	if _distance_to_area(hunter.position, area) > reach * reach or not _can_strike_height(hunter.position, area):
-		if (hunter_attack.get("automatic", false) and (not marching or _distance_to_area(hunter.position, area) > 49.0)) or (hunter.path.is_empty() and not _approach_target(hunter, area, reach)):
+	if _distance_to_area(hunter.position, area) > reach * reach or not _can_melee(hunter.position, area, hunter_attack):
+		if (hunter_attack.get("automatic", false) and (not marching or _distance_to_area(hunter.position, area) > 49.0)) or (hunter.path.is_empty() and not _approach_target(hunter, area, reach, hunter_attack)):
 			hunter_attack.clear()
 		return
 	if not hunter.path.is_empty():
@@ -1786,7 +1818,7 @@ func _closest_hunter_target(point: Vector2, reach: float, targets: Array[Diction
 		if not area.has_area():
 			continue
 		var distance := _distance_to_area(point, area)
-		if distance <= nearest and _can_strike_height(point, area) and combat_target_visible(2, order):
+		if distance <= nearest and _can_melee(point, area, order) and combat_target_visible(2, order):
 			nearest = distance
 			best = order
 	return best
@@ -1794,6 +1826,9 @@ func _closest_hunter_target(point: Vector2, reach: float, targets: Array[Diction
 
 func _resolve_hunter_hit() -> void:
 	var hunter: Unit = units[2]
+	var area := _attack_area(hunter_attack)
+	if not area.has_area() or not _can_melee(hunter.position, area, hunter_attack):
+		return
 	if not hunter_attack.has("cell"):
 		_record_combat_audio("troll_hit", hunter.position)
 	var damage := hunter_attack_power()
@@ -1814,7 +1849,7 @@ func _resolve_hunter_hit() -> void:
 	var is_fortification: bool = building["kind"] in ["wall", "gate"]
 	var multiplier := float(hunter.definition["fortification_damage_multiplier"])
 	multiplier *= 1.0 + hero.passive("siege") + _inventory_bonus("siege_bonus")
-	var impact := damage * multiplier if is_fortification else float(building["health"])
+	var impact := damage * multiplier if is_fortification else maxf(damage, building_max_health(building))
 	_hit_structure(anchor, impact, false, hunter.position)
 	if not buildings.has(anchor):
 		hunter_attack.clear()
@@ -1880,9 +1915,10 @@ func _hit_structure(anchor: Vector2i, damage: float, magical: bool = false, impa
 	var mitigation := _building_magic_resist(building) if magical else building_armor_reduction(building)
 	if int(building.get("shield_until", 0)) > tick:
 		mitigation = 1.0 - (1.0 - mitigation) * (1.0 - float(building["shield_power"]))
-	var dealt := minf(float(building["health"]), damage * (1.0 - mitigation))
+	var dealt := damage * (1.0 - mitigation)
+	var lost_health := minf(float(building["health"]), dealt)
 	building["health"] -= dealt
-	_reward_hunter_damage(dealt)
+	_reward_hunter_damage(lost_health)
 	var owner := int(building["owner"])
 	var gate_owner := owner if building["kind"] == "gate" else 0
 	var center := hunter_building_point(anchor, building["kind"])
@@ -2614,7 +2650,7 @@ func _cast(player_id: int, key: String, command: Dictionary) -> bool:
 			else:
 				return false
 			var area := _attack_area(enemy)
-			if not area.has_area() or not combat_target_visible(2, enemy) or _distance_to_area(unit.position, area) > reach * reach or not _can_strike_height(unit.position, area):
+			if not area.has_area() or not combat_target_visible(2, enemy) or _distance_to_area(unit.position, area) > reach * reach or not _can_melee(unit.position, area, enemy):
 				return false
 			point = area.get_center()
 			unit.effects.erase("shadow")
@@ -2850,7 +2886,7 @@ func resolve_unit_attack(owner: int, order: Dictionary, damage: float, kind: Str
 			_hit_structure(cell, impact, false, hunter_building_point(cell, building["kind"]), "hit")
 		else:
 			var armor := building_armor(building)
-			var dealt := minf(float(building["health"]), damage * 100.0 / (100.0 + armor))
+			var dealt := damage * 100.0 / (100.0 + armor)
 			building["health"] -= dealt
 			_record_damage(cell, hunter_building_point(cell, building["kind"]), int(building["owner"]), dealt, building["kind"])
 			if building["health"] <= 0.0:

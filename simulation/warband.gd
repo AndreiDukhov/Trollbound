@@ -67,7 +67,7 @@ func _route_raid(state, member: Dictionary) -> void:
 		var entrance := area.get_center() + Vector2(site["direction"]) * 1.5
 		if state._route_move(unit, entrance, state._grids[unit.size], false):
 			return
-		if state._approach_target(unit, area, float(unit.definition["reach"])):
+		if state._approach_target(unit, area, float(unit.definition["reach"]), {"cell": gate}):
 			return
 	state._route_move(unit, point, state._grids[unit.size], true)
 
@@ -220,7 +220,7 @@ func _order_attack(state, member: Dictionary, order: Dictionary) -> bool:
 		return false
 	var unit: Unit = member["unit"]
 	var area: Rect2 = state._attack_area(order)
-	if not state._approach_target(unit, area, float(unit.definition["reach"])):
+	if not state._approach_target(unit, area, float(unit.definition["reach"]), order):
 		return false
 	member["order"] = order
 	return true
@@ -311,8 +311,8 @@ func _step_attack(state, member: Dictionary) -> void:
 		unit.path.resize(0 if unit.position == unit.center(unit.anchor) else mini(1, unit.path.size()))
 		return
 	var reach := float(unit.definition["reach"])
-	if state._distance_to_area(unit.position, area) > reach * reach or not state._can_strike_height(unit.position, area):
-		if unit.path.is_empty() and not state._approach_target(unit, area, reach):
+	if state._distance_to_area(unit.position, area) > reach * reach or not state._can_melee(unit.position, area, order):
+		if unit.path.is_empty() and not state._approach_target(unit, area, reach, order):
 			member["order"] = {}
 		return
 	if unit.position != unit.center(unit.anchor):
@@ -361,7 +361,7 @@ func _closest_enemy(state, owner: int, point: Vector2, orders: Array[Dictionary]
 		if not area.has_area():
 			continue
 		var distance: float = state._distance_to_area(point, area)
-		if distance < nearest and state._can_strike_height(point, area) and state.combat_target_visible(owner, order):
+		if distance < nearest and state._can_melee(point, area, order) and state.combat_target_visible(owner, order):
 			nearest = distance
 			best = order
 	return best

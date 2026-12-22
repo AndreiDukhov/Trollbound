@@ -216,6 +216,7 @@ func _ready() -> void:
 	trade.sender = _send_hunter_command
 	minimap.configure(simulation, camera, elf_colors)
 	minimap.confirm_point = _confirm_minimap_point
+	minimap.order_requested.connect(_order_from_minimap)
 	$HUD/FocusElf/Portrait.show_mark("elf")
 	$HUD/FocusElf.pressed.connect(_focus_own_unit)
 	tactics.configure(simulation)
@@ -395,7 +396,15 @@ func _select_at(screen: Vector2, queued: bool, double_click: bool) -> void:
 			selected_player = active_player
 
 
-func _order_at(screen: Vector2, queued: bool) -> void:
+func _order_from_minimap(point: Vector2, queued: bool) -> void:
+	if spectator or match_menu.visible or settings.visible or (online_match and lan.loading):
+		return
+	if _hunter_blind() or not simulation.winner.is_empty():
+		return
+	_order_at(Vector2.ZERO, queued, point)
+
+
+func _order_at(screen: Vector2, queued: bool, map_point := Vector2.INF) -> void:
 	if not aimed_ability.is_empty() or not aimed_order.is_empty():
 		aimed_ability = ""
 		aimed_order = ""
@@ -408,16 +417,16 @@ func _order_at(screen: Vector2, queued: bool) -> void:
 		var cell: Vector2i = selected_building.get_meta("anchor")
 		var building := simulation.building_at(cell)
 		if building.get("owner") == active_player and simulation.supports_rally(building):
-			var point: Variant = terrain_view.ray_point(camera, screen)
+			var point: Variant = _world(map_point) if map_point.is_finite() else terrain_view.ray_point(camera, screen)
 			if point is Vector3 and _send_command({"type": "set_rally", "cell": cell, "target": Vector2(point.x, point.z)}):
 				$HUD/Status.text = "Точка сбора назначена"
 			return
 	if not selected_squad.is_empty():
-		_order_group(screen, queued)
+		_order_group(screen, queued, map_point)
 	elif selected_engineer != 0:
-		_issue_engineer_order(screen)
+		_issue_engineer_order(screen, map_point)
 	if selected_player == active_player:
-		_issue_order(screen, queued)
+		_issue_order(screen, queued, map_point)
 
 
 func _dismiss_selection() -> void:
@@ -492,14 +501,14 @@ func _inside_selection(bounds: Rect2, body: StaticBody3D) -> bool:
 	return body.visible and not camera.is_position_behind(center) and bounds.has_point(camera.unproject_position(center))
 
 
-func _order_group(screen: Vector2, queued: bool = false) -> void:
+func _order_group(screen: Vector2, queued: bool = false, map_point := Vector2.INF) -> void:
 	var members := PackedInt32Array()
 	for id: int in selected_squad:
 		if not simulation.forestry.workers.has(id):
 			members.append(id)
 	if members.is_empty():
 		return
-	var body := _body_at(screen)
+	var body := _body_at(screen) if not map_point.is_finite() else null
 	var command := {"type": "group_order", "members": members, "intent": "attack"}
 	if body != null:
 		if body.has_meta("anchor"):
@@ -518,7 +527,7 @@ func _order_group(screen: Vector2, queued: bool = false) -> void:
 			if (player == 2) != (active_player == 2):
 				command["target_player"] = player
 	if command.size() == 3:
-		var point: Variant = terrain_view.ray_point(camera, screen)
+		var point: Variant = _world(map_point) if map_point.is_finite() else terrain_view.ray_point(camera, screen)
 		if not point is Vector3:
 			return
 		command["intent"] = "move"
@@ -585,8 +594,8 @@ func _show_tower_under_cursor(mouse: Vector2) -> void:
 	tower_hint.show()
 
 
-func _issue_engineer_order(screen: Vector2) -> void:
-	var body := _body_at(screen)
+func _issue_engineer_order(screen: Vector2, map_point := Vector2.INF) -> void:
+	var body := _body_at(screen) if not map_point.is_finite() else null
 	if body != null and body.has_meta("anchor"):
 		var cell: Vector2i = body.get_meta("anchor")
 		var target := simulation.building_at(cell)
@@ -594,17 +603,17 @@ func _issue_engineer_order(screen: Vector2) -> void:
 			var ok := _send_command({"type": "engineer_repair", "engineer": selected_engineer, "cell": cell})
 			$HUD/Status.text = "Инженер идёт чинить" if ok else "Ремонт недоступен"
 			return
-	var point: Variant = terrain_view.ray_point(camera, screen)
+	var point: Variant = _world(map_point) if map_point.is_finite() else terrain_view.ray_point(camera, screen)
 	if point is Vector3:
 		var ok := _send_command({"type": "engineer_move", "engineer": selected_engineer, "target": Vector2(point.x, point.z)})
 		$HUD/Status.text = "" if ok else "Нет пути"
 
 
-func _issue_order(screen: Vector2, queued: bool = false) -> void:
+func _issue_order(screen: Vector2, queued: bool = false, map_point := Vector2.INF) -> void:
 	if active_player == 2 and not simulation.hunt_started():
 		$HUD/Status.text = "Тролль ещё в лагере"
 		return
-	var body := _body_at(screen)
+	var body := _body_at(screen) if not map_point.is_finite() else null
 	if active_player != 2 and body != null and body.has_meta("anchor"):
 		var cell: Vector2i = body.get_meta("anchor")
 		var building := simulation.building_at(cell)
@@ -644,7 +653,7 @@ func _issue_order(screen: Vector2, queued: bool = false) -> void:
 				var accepted := _send_command(command, queued)
 				$HUD/Status.text = "" if accepted else "Цель недоступна"
 				return
-	var point: Variant = terrain_view.ray_point(camera, screen)
+	var point: Variant = _world(map_point) if map_point.is_finite() else terrain_view.ray_point(camera, screen)
 	if point is Vector3:
 		var accepted := _send_command({
 			"type": "move_to", "target": Vector2(point.x, point.z)
@@ -2641,8 +2650,6 @@ func _refresh_income_popups(alpha: float) -> void:
 		if label == null:
 			label = Label3D.new()
 			var resource: String = award.get("resource", "gold")
-			if resource == "wood" and age < 0.5:
-				_world_sound("timber", Vector2(body.position.x, body.position.z), 300)
 			var suffix: String = {"wood": " др.", "crystals": " кр."}.get(resource, "")
 			label.text = "+%d%s" % [int(award["amount"]), suffix]
 			label.font_size = 36

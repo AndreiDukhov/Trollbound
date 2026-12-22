@@ -1,5 +1,7 @@
 extends Control
 
+signal order_requested(point: Vector2, queued: bool)
+
 const MatchState = preload("res://simulation/match_state.gd")
 const RtsCamera = preload("res://view/rts_camera.gd")
 const PlayerColors := preload("res://data/player_colors.gd")
@@ -195,7 +197,12 @@ func _map_rect(world_rect: Rect2) -> Rect2:
 func _gui_input(event: InputEvent) -> void:
 	if simulation == null:
 		return
-	if event is InputEventMouseButton and bindings.binding_matches("select", event):
+	if event is InputEventMouseButton and bindings.binding_matches("order", event):
+		dragging = false
+		if event.pressed:
+			order_requested.emit(_world_point(event.position), bindings.binding_held("queue", event))
+		accept_event()
+	elif event is InputEventMouseButton and bindings.binding_matches("select", event):
 		dragging = event.pressed
 		if dragging and confirm_point.is_valid() and confirm_point.call(_world_point(event.position)):
 			dragging = false
