@@ -1,6 +1,7 @@
 extends RefCounted
 
 signal order_completed(owner: int, action: String)
+signal hunter_killed_player(victim: int)
 
 const Terrain = preload("res://simulation/terrain.gd")
 const HeroProgress = preload("res://simulation/hero_progress.gd")
@@ -1892,7 +1893,7 @@ func _reward_hunter_damage(dealt: float) -> void:
 	hunter_last_damage_gold_tick = tick
 
 
-func _hit_elf(player_id: int, damage: float) -> void:
+func _hit_elf(player_id: int, damage: float, direct_hit := true) -> void:
 	var target: Unit = units[player_id]
 	if target.health <= 0.0:
 		return
@@ -1906,6 +1907,8 @@ func _hit_elf(player_id: int, damage: float) -> void:
 	if target.health <= 0.0:
 		hero.earn(float(content["hero"]["kill_xp"]))
 		gold[2] += int(content["hero"]["kill_gold"])
+		if direct_hit:
+			hunter_killed_player.emit(player_id)
 
 
 func _hit_structure(anchor: Vector2i, damage: float, magical: bool = false, impact_source: Vector2 = Vector2.INF, impact_sound: String = "troll_hit") -> void:
@@ -2873,7 +2876,7 @@ func resolve_unit_attack(owner: int, order: Dictionary, damage: float, kind: Str
 		_record_combat_audio("bite" if kind == "wolf" else "blade", _attack_area(order).get_center())
 	if order.has("target_player"):
 		if owner == 2:
-			_hit_elf(int(order["target_player"]), damage)
+			_hit_elf(int(order["target_player"]), damage, false)
 		else:
 			_damage_hunter(damage, false)
 	elif order.has("target_worker"):

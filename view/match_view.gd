@@ -18,6 +18,7 @@ const TacticsPanel = preload("res://view/tactics_panel.gd")
 const WorldHealth = preload("res://view/world_health.gd")
 const MatchSounds = preload("res://view/match_sounds.gd")
 const BuilderVoice := preload("res://view/builder_voice.gd")
+const TrollVoice := preload("res://view/troll_voice.gd")
 const Unit = preload("res://simulation/unit_state.gd")
 const RtsCamera = preload("res://view/rts_camera.gd")
 const SettingsPanel = preload("res://view/settings_panel.gd")
@@ -69,6 +70,7 @@ var damage_popups: Dictionary = {}
 var ui_sounds: MatchSounds
 var combat_sounds: MatchSounds
 var builder_voice := BuilderVoice.new()
+var troll_voice := TrollVoice.new()
 var next_tower_sound := {}
 var next_world_sound := {}
 var last_foot_contact := -1
@@ -168,11 +170,14 @@ func _ready() -> void:
 	add_child(ui_sounds)
 	add_child(combat_sounds)
 	add_child(builder_voice)
+	add_child(troll_voice)
+	troll_voice.configure(map_seed)
 	active_player = lan.local_player() if online_match else starting_player
 	selected_player = active_player
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prototype.json"))
 	simulation = MatchState.new(data, bot_count, map_seed, map_id, extra_humans, solo_test_mode)
 	simulation.order_completed.connect(_order_completed)
+	simulation.hunter_killed_player.connect(_on_hunter_kill)
 	elf_colors = PlayerColors.assign(simulation.units.keys(), elf_colors)
 	if not online_match and not elf_looks.has(1):
 		elf_looks[1] = preferences.elf_appearance
@@ -450,6 +455,7 @@ func _switch_local_role() -> void:
 	_cancel_build()
 	active_player = 3 - active_player
 	builder_voice.stop()
+	troll_voice.silence()
 	tree_scan_remaining = 0.0
 	for effect: Node in tower_effects.get_children():
 		effect.queue_free()
@@ -773,6 +779,9 @@ func _apply_settings() -> void:
 	ui_sounds.volume_linear = values["interface"]
 	combat_sounds.volume_linear = values["combat"]
 	builder_voice.volume_linear = float(values["voice"]) * 0.58
+	troll_voice.volume_linear = float(values["voice"]) * 0.62
+	if troll_voice.volume_linear <= 0.0:
+		troll_voice.silence()
 
 
 func _make_board() -> void:
@@ -1879,7 +1888,7 @@ func _refresh_tower_shots(phase: float) -> void:
 	# Keep the closest audible shot of each kind when several towers fire together.
 	var mix_gain := 1.0 / sqrt(maxi(1, volley.size()))
 	for kind: String in volley:
-		combat_sounds.play_effect(kind, volley[kind] * mix_gain, sound_random.randf_range(0.94, 1.05))
+		combat_sounds.play_effect(kind, volley[kind] * mix_gain, sound_random.randf_range(0.97, 1.03))
 		next_tower_sound[kind] = Time.get_ticks_msec() + 140
 
 
@@ -2339,7 +2348,10 @@ func _refresh_game_status() -> void:
 		var seconds := ceili(float(simulation.preparation_ticks - simulation.tick) / simulation.ticks_per_second)
 		$HUD/Phase.text = "До охоты · %d с" % seconds
 	if hunting and not last_hunt_started:
-		ui_sounds.play_effect("release")
+		ui_sounds.play_effect("release", 0.45 if troll_voice.volume_linear > 0.0 else 1.0)
+		troll_voice.start_hunt()
+	if active_player == 2:
+		troll_voice.check_encounters(simulation)
 	var loading: bool = online_match and lan.loading
 	$HUD/HunterBlackout.visible = loading or _hunter_blind()
 	if loading:
@@ -2553,6 +2565,10 @@ func _builder_active() -> bool:
 
 func _hunter_blind() -> bool:
 	return active_player == 2 and not simulation.hunt_started()
+
+
+func _on_hunter_kill(victim: int) -> void:
+	troll_voice.on_kill(victim, active_player)
 
 
 func _refresh_combat_sounds() -> void:

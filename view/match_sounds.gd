@@ -42,11 +42,19 @@ const RECORDINGS := {
 	"stun": preload("res://audio/world/stun.wav"),
 	"quake": preload("res://audio/world/quake.wav"),
 }
+const ALTERNATE_SHOTS := {
+	"tower": preload("res://audio/battle/ballista-b.wav"),
+	"cannon": preload("res://audio/battle/cannon-b.wav"),
+	"frost": preload("res://audio/battle/frost-b.wav"),
+	"fire": preload("res://audio/battle/fire-b.wav"),
+	"poison": preload("res://audio/battle/poison-b.wav"),
+	"arcane": preload("res://audio/battle/arcane-b.wav"),
+}
 const GAINS := {
 	"troll_hit": 0.22, "release": 0.65, "berserk": 0.48,
-	"step-1": 0.24, "step-2": 0.24, "step-3": 0.24,
-	"tower": 0.22, "cannon": 0.38, "frost": 0.17,
-	"fire": 0.29, "poison": 0.18, "arcane": 0.22,
+	"step-1": 0.29, "step-2": 0.29, "step-3": 0.29,
+	"tower": 0.25, "cannon": 0.36, "frost": 0.20,
+	"fire": 0.26, "poison": 0.21, "arcane": 0.24,
 	"select": 0.21, "command": 0.23, "build": 0.15, "upgrade": 0.28,
 	"gate": 0.31, "hit": 0.23, "collapse": 0.34, "blade": 0.19,
 	"bite": 0.25, "howl": 0.32, "trained": 0.26, "hammer": 0.15,
@@ -57,6 +65,7 @@ const GAINS := {
 }
 
 var players: Dictionary = {}
+var _alternate_next := {}
 var volume_linear: float = 1.0:
 	set(value):
 		volume_linear = value
@@ -65,13 +74,19 @@ var volume_linear: float = 1.0:
 
 
 func play_effect(key: String, attenuation := 1.0, pitch := 1.0) -> void:
-	var player: AudioStreamPlayer = players.get(key)
+	# Separate players let the previous shot decay at its original distance and pitch.
+	var alternate := false
+	if ALTERNATE_SHOTS.has(key):
+		alternate = _alternate_next.get(key, false)
+		_alternate_next[key] = not alternate
+	var channel := key + "-b" if alternate else key
+	var player: AudioStreamPlayer = players.get(channel)
 	if player == null:
 		player = AudioStreamPlayer.new()
-		player.stream = RECORDINGS[key]
+		player.stream = ALTERNATE_SHOTS[key] if alternate else RECORDINGS[key]
 		player.max_polyphony = 2 if key in ["troll_hit", "gate_break"] else 1
 		add_child(player)
-		players[key] = player
+		players[channel] = player
 	var gain := attenuation * float(GAINS.get(key, 1.0))
 	player.set_meta("gain", gain)
 	player.volume_linear = volume_linear * gain

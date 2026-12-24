@@ -29,14 +29,23 @@ func update(terrain: Terrain, position: Vector2, size: int, radius: float, allie
 	return true
 
 
+func hunter_sees_directly(point: Vector2) -> bool:
+	var source: Dictionary = _sources.get(HUNTER, {})
+	return not source.is_empty() and _in_sight(source, point, Vector2i(point.floor()))
+
+
+func _in_sight(source: Dictionary, point: Vector2, cell: Vector2i) -> bool:
+	var position: Vector2 = source["position"]
+	var radius: float = source["radius"]
+	return position.distance_squared_to(point) <= radius * radius and source["cells"].has(cell)
+
+
 func sees(point: Vector2) -> bool:
 	var cell := Vector2i(point.floor())
 	if not current.has(cell):
 		return false
 	for source: Dictionary in _sources.values():
-		var position: Vector2 = source["position"]
-		var radius: float = source["radius"]
-		if position.distance_squared_to(point) <= radius * radius and source["cells"].has(cell):
+		if _in_sight(source, point, cell):
 			return true
 	return false
 
