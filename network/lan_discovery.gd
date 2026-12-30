@@ -7,6 +7,8 @@ const TTL_MS: int = 4700
 var rooms: Dictionary = {}
 var game_port: int = 0
 var lobby_name: String = ""
+var locked := false
+var capacity := 7
 var _lobby_id: String
 var _server: PacketPeerUDP
 var _client: PacketPeerUDP
@@ -78,7 +80,9 @@ func poll(players: int) -> bool:
 		var key: String = raw["id"].left(48)
 		if rooms.has(key) and rooms[key]["room"]["address"] == "127.0.0.1":
 			address = "127.0.0.1"
-		var room := {"address": address, "port": port, "players": clampi(int(raw["players"]), 1, 7), "name": raw["name"].left(38), "version": raw["version"].left(18)}
+		var limit := clampi(int(raw.capacity), 2, 7) if raw.get("capacity") is float else 7
+		var room := {"address": address, "port": port, "players": clampi(int(raw["players"]), 1, 7), "capacity": limit, "name": raw["name"].left(38), "version": raw["version"].left(18)}
+		room["locked"] = raw.get("locked") == true
 		if not rooms.has(key) or rooms[key]["room"] != room:
 			changed = true
 		rooms[key] = {"seen": now, "room": room}
@@ -99,4 +103,6 @@ func _answer(players: int) -> void:
 		if _server.set_dest_address(address, port) != OK:
 			continue
 		var data := {"app": PROTOCOL, "id": _lobby_id, "port": game_port, "name": lobby_name, "version": str(ProjectSettings.get_setting("application/config/version", "")), "players": players}
+		data["locked"] = locked
+		data["capacity"] = capacity
 		_server.put_packet(JSON.stringify(data).to_utf8_buffer())

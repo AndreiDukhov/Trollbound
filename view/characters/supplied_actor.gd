@@ -6,6 +6,10 @@ const RUN_THRESHOLD := 6.4
 const SPRINT_THRESHOLD := 6.1
 const STRIKE_CONTACT := 0.94
 
+const TrollGear := preload("res://view/characters/troll_gear/troll_gear.gd")
+const Wardrobe := preload("res://view/characters/builder_wardrobe.gd")
+var wardrobe: Wardrobe
+var gear: TrollGear
 var troll: bool
 var player: AnimationPlayer
 var skeleton: Skeleton3D
@@ -18,6 +22,8 @@ var _past_work_contact := false
 func configure(hunter: bool) -> void:
 	troll = hunter
 	_bind_actor(TROLL if troll else HUMAN)
+	if troll:
+		gear = TrollGear.new(self)
 	player.play(&"idle")
 	player.advance(0.0)
 
@@ -46,6 +52,8 @@ func stride(motion: Vector2, work: Vector2, seconds: float, speed: float, strike
 	var elapsed := clampf(seconds - last_time, 0.0, 0.1) if last_time >= 0.0 else 0.0
 	last_time = seconds
 	var moving := not motion.is_zero_approx()
+	if wardrobe:
+		wardrobe.motion(moving, elapsed)
 	var direction := motion if moving else work
 	if not direction.is_zero_approx():
 		# The supplied skeletons face positive Z.
@@ -125,6 +133,8 @@ func _strike(phase: float, impact: float) -> void:
 
 
 func fall() -> void:
+	if wardrobe:
+		wardrobe.motion(false, 1.0)
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	player.speed_scale = 1.0
 	player.play(&"die", 0.10)

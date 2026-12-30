@@ -73,8 +73,9 @@ func request_refresh() -> void:
 func _matches(room: Dictionary) -> bool:
 	var name_filter := str(%SearchName.text).strip_edges().to_lower()
 	var players := int(room.players)
+	var capacity := int(room.get("capacity", 7))
 	return (name_filter.is_empty() or name_filter in str(room.name).to_lower()) \
-		and (occupancy.selected != 1 or players < 7) and (occupancy.selected != 2 or players >= 7) \
+		and (occupancy.selected != 1 or players < capacity) and (occupancy.selected != 2 or players >= capacity) \
 		and (not %Compatible.button_pressed or room.version == version)
 
 
@@ -95,9 +96,10 @@ func refresh_list() -> void:
 			continue
 		count += 1
 		var row := servers.create_item(base)
+		row.set_auto_translate_mode(0, Node.AUTO_TRANSLATE_MODE_DISABLED)
 		row.set_metadata(0,id)
-		row.set_text(0,room.name)
-		row.set_text(1,"%d / 7" % int(room.players))
+		row.set_text(0,("🔒 " if room.get("locked", false) else "") + room.name)
+		row.set_text(1,"%d / %d" % [int(room.players), room.get("capacity", 7)])
 		row.set_text(2,room.version)
 		var reason := _unavailable(room)
 		for col in 3:
@@ -107,19 +109,19 @@ func refresh_list() -> void:
 		if id == previous:
 			row.select(0)
 	var active: bool = not str(%SearchName.text).strip_edges().is_empty() or occupancy.selected != 0 or %Compatible.button_pressed
-	%Filter.text = "Фильтр  •" if active else "Фильтр"
+	%Filter.text = tr("Фильтр  •") if active else tr("Фильтр")
 	%Empty.visible = count == 0
-	%Empty.text = "Нет серверов по этому фильтру" if active else "Нет открытых серверов"
+	%Empty.text = tr("Нет серверов по этому фильтру") if active else tr("Нет открытых серверов")
 	if not search_ok:
 		%Empty.text = "Поиск в локальной сети недоступен"
-	%Status.text = "Обновление списка…" if search_ok and not refresh_timer.is_stopped() else "Серверов в списке: %d" % count
+	%Status.text = tr("Обновление списка…") if search_ok and not refresh_timer.is_stopped() else tr("Серверов в списке: %d") % count
 	_selection_changed()
 
 
 func _unavailable(room: Dictionary) -> String:
 	if room.version != version:
-		return "Версии игры различаются"
-	return "Все места заняты" if int(room.players) >= 7 else ""
+		return tr("Версии игры различаются")
+	return tr("Все места заняты") if int(room.players) >= int(room.get("capacity", 7)) else ""
 
 
 func _selected_room() -> Dictionary:

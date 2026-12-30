@@ -9,6 +9,7 @@ var focus := Vector2.ZERO
 var height: float = 17.0
 var maximum_height: float = 30.0
 var edge_scroll: bool = true
+var bottom_hud: Control
 var arrow_keys: bool = true
 var invert_zoom: bool = false
 var controls_locked: bool = false
@@ -30,19 +31,34 @@ func configure(bounds: float, initial_focus: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	var direction := Vector2.ZERO
-	if get_window().has_focus() and not controls_locked:
+	if get_window().has_focus() and not controls_locked and not get_viewport().gui_get_focus_owner() is LineEdit:
 		if arrow_keys:
 			direction.x = float(bindings.binding_held("camera_right")) - float(bindings.binding_held("camera_left"))
 			direction.y = float(bindings.binding_held("camera_down")) - float(bindings.binding_held("camera_up"))
-		var bounds := get_viewport().get_visible_rect()
-		var cursor := get_viewport().get_mouse_position()
-		if edge_scroll and not dragging and bounds.has_point(cursor) and get_viewport().gui_get_hovered_control() == null:
-			direction.x += float(cursor.x > bounds.end.x - EDGE) - float(cursor.x < bounds.position.x + EDGE)
-			direction.y += float(cursor.y > bounds.end.y - EDGE) - float(cursor.y < bounds.position.y + EDGE)
+		if edge_scroll and not dragging:
+			direction += _edge_direction(get_viewport().get_mouse_position())
 	else:
 		dragging = false
 	focus += direction.limit_length() * height * pan_speed * delta
 	_update_transform()
+
+
+func _edge_direction(cursor: Vector2) -> Vector2:
+	var viewport := get_viewport()
+	var bounds := viewport.get_visible_rect()
+	if not bounds.has_point(cursor):
+		return Vector2.ZERO
+	var hovered := viewport.gui_get_hovered_control()
+	var direction := Vector2.ZERO
+	if hovered == null:
+		direction.x = float(cursor.x > bounds.end.x - EDGE) - float(cursor.x < bounds.position.x + EDGE)
+		direction.y = -float(cursor.y < bounds.position.y + EDGE)
+	# Only the last physical pixel row can scroll through the bottom HUD.
+	if hovered == null or hovered == bottom_hud:
+		var pixels_to_bottom := (bounds.end.y - cursor.y) * viewport.get_screen_transform().y.length()
+		if roundi(pixels_to_bottom) == 1:
+			direction.y = 1.0
+	return direction
 
 
 func set_focus(target: Vector2) -> void:
@@ -61,7 +77,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if controls_locked:
+	if controls_locked or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	if bindings.binding_pressed("camera_drag", event):
 		dragging = true

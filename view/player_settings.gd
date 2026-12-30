@@ -1,6 +1,9 @@
 extends Node
 
 signal changed
+signal language_changed
+
+const LANGUAGES := {"ru": "Русский", "en": "English"}
 
 const FILE := "user://settings.ini"
 const GameBindings := preload("res://view/game_bindings.gd")
@@ -8,9 +11,12 @@ const ElfAppearance := preload("res://data/elf_appearance.gd")
 const BINDING_REVISION := 1
 const LEGACY_PING_DEFAULTS := {"ping": -MOUSE_BUTTON_MIDDLE, "camera_drag": KEY_SPACE, "call_champion": KEY_N}
 const DEFAULTS := {
-	"master": 0.85, "interface": 0.75, "combat": 0.9, "voice": 0.7,
+	"language": "ru",
+	"master": 0.85, "music": 0.45, "interface": 0.75, "combat": 0.9, "voice": 0.7, "ambience": 0.5,
 	"camera_speed": 1.0, "edge_scroll": true, "invert_zoom": false,
-	"arrow_keys": true, "fullscreen": false
+	"arrow_keys": true, "fullscreen": false, "nickname": "",
+	"quality": 2, "shadows": 2, "show_fps": false, "show_ping": true,
+	"chat_width": 42, "chat_height": 29, "chat_font": 15
 }
 var values := DEFAULTS.duplicate()
 var binding_definitions: Dictionary = {}
@@ -19,6 +25,7 @@ var elf_appearance := ElfAppearance.normalize({})
 
 
 func _ready() -> void:
+	TranslationServer.set_locale(DEFAULTS.language)
 	binding_definitions = GameBindings.definitions()
 	_reset_bindings()
 	var file := ConfigFile.new()
@@ -32,9 +39,12 @@ func _ready() -> void:
 			var value: Variant = file.get_value("game", key, DEFAULTS[key])
 			if typeof(value) == typeof(DEFAULTS[key]):
 				values[key] = value
-	for key: String in ["master", "interface", "combat", "voice"]:
+	for key: String in ["master", "music", "interface", "combat", "voice", "ambience"]:
 		values[key] = clampf(float(values[key]), 0.0, 1.0)
 	values["camera_speed"] = clampf(float(values["camera_speed"]), 0.4, 2.0)
+	values.chat_width = clampi(values.chat_width, 32, 70)
+	values.chat_height = clampi(values.chat_height, 20, 45)
+	values.chat_font = clampi(values.chat_font, 12, 22)
 	_apply()
 	if DisplayServer.get_name() != "headless":
 		get_window().size_changed.connect(_sync_window_mode, CONNECT_DEFERRED)
@@ -56,8 +66,18 @@ func update(key: String, value: Variant) -> void:
 	_apply()
 
 
+func set_language(code: String) -> void:
+	if not LANGUAGES.has(code) or values.language == code:
+		return
+	update("language", code)
+	if save() != OK:
+		push_warning(tr("Не удалось сохранить настройки."))
+
+
 func reset() -> void:
+	var language: String = values.language
 	values = DEFAULTS.duplicate()
+	values.language = language
 	_reset_bindings()
 	_apply()
 
@@ -77,7 +97,7 @@ func _load_bindings(file: ConfigFile) -> void:
 		elif code is int and (GameBindings.valid(code) or (code == 0 and can_clear_binding(id))):
 			bindings[id] = code
 	# Preserve existing shortcuts when adding commands to an older profile.
-	for id: String in ["attack_move", "move_order", "stop_order"]:
+	for id: String in ["attack_move", "move_order", "stop_order", "last_event", "technology"]:
 		if not file.has_section_key("controls", id) and occupied_bindings(id).has(bindings[id]):
 			bindings[id] = 0
 	for id: String in migrated:
@@ -94,7 +114,7 @@ func occupied_bindings(id: String) -> Dictionary:
 		if other == id or code == 0 or GameBindings.different_context(id, other):
 			continue
 		var actions: PackedStringArray = occupied.get(code, PackedStringArray())
-		actions.append(binding_definitions[other][0])
+		actions.append(tr(binding_definitions[other][0]))
 		occupied[code] = actions
 	return occupied
 
@@ -102,12 +122,12 @@ func occupied_bindings(id: String) -> Dictionary:
 func bind_action(id: String, event: InputEvent) -> String:
 	var code := GameBindings.code(event)
 	if not bindings.has(id) or not GameBindings.valid(code):
-		return "Выбери клавишу или кнопку мыши"
+		return tr("Выбери клавишу или кнопку мыши")
 	if id in ["queue", "camera_drag", "select"] and code in [-MOUSE_BUTTON_WHEEL_UP, -MOUSE_BUTTON_WHEEL_DOWN, -MOUSE_BUTTON_WHEEL_LEFT, -MOUSE_BUTTON_WHEEL_RIGHT]:
-		return "Для этого действия нужна удерживаемая клавиша или кнопка"
+		return tr("Для этого действия нужна удерживаемая клавиша или кнопка")
 	var occupied := occupied_bindings(id)
 	if occupied.has(code):
-		return "%s уже используется — %s. Выбери другую кнопку." % [GameBindings.label(code), ", ".join(occupied[code])]
+		return tr("%s уже используется — %s. Выбери другую кнопку.") % [GameBindings.label(code), ", ".join(occupied[code])]
 	bindings[id] = code
 	changed.emit()
 	return ""
@@ -167,6 +187,12 @@ func _notification(what: int) -> void:
 
 
 func _apply() -> void:
+	if not LANGUAGES.has(values.language):
+		values.language = DEFAULTS.language
+	if TranslationServer.get_locale() != values.language:
+		TranslationServer.set_locale(values.language)
+		binding_definitions = GameBindings.definitions()
+		language_changed.emit()
 	var master := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_mute(master, float(values["master"]) <= 0.0)
 	AudioServer.set_bus_volume_db(master, linear_to_db(maxf(0.001, float(values["master"]))))

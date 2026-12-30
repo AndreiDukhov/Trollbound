@@ -1,9 +1,13 @@
 extends RefCounted
 
 const Unit := preload("res://simulation/unit_state.gd")
-const GROUP_LIMIT := 12
+const HeroProgress := preload("res://simulation/hero_progress.gd")
+const LEADER_STATS := ["power", "health", "armor", "attack_speed", "regeneration", "move_speed"]
+# All six human players may share five soldiers and three engineers each.
+const GROUP_LIMIT := 6 * (5 + 3)
 var fighters: Dictionary = {}
 var champions: Dictionary = {}
+var leaders: Dictionary = {}
 var _next_id := 1000000
 
 
@@ -82,15 +86,69 @@ func _step_raid(state, member: Dictionary) -> void:
 		_route_raid(state, member)
 
 
-func activate_champion(player: int, unit: Unit) -> void:
-	champions[player] = {"unit": unit, "owner": player, "kind": "champion",
+func activate_champion(player: int, unit: Unit, sponsor: int) -> void:
+	champions[player] = {"unit": unit, "owner": player, "sponsor": sponsor, "kind": "champion",
 		"order": {}, "next_hit": 0, "scan_at": 0, "swing": -100, "facing": Vector2.ZERO}
+
+
+func spawn_leader(state, cell: Vector2i, player: int) -> bool:
+	var rules: Dictionary = state.content["military"]["wolf_leader"]
+	var unit: Unit = state.spawn_crew_unit(cell, rules["speed"], rules["health"])
+	if unit == null:
+		return false
+	unit.definition = rules.duplicate()
+	champions.erase(player)
+	leaders[player] = _next_id
+	# The active leader is removed on death. Keep the last role for the scoreboard.
+	state.match_stats.rows[player]["was_leader"] = true
+	var member := _register_fighter(unit, 2, "wolf", 1)
+	member["controller"] = player
+	var growth_rules: Dictionary = state.content["hero"].duplicate()
+	growth_rules["xp_step"] = rules["xp_step"]
+	member["progress"] = HeroProgress.new(growth_rules)
+	state.send_to_rally(unit, cell)
+	state._refresh_hunter_sight()
+	return true
+
+
+func improve_leader(state, player: int, stat: String) -> bool:
+	var member: Dictionary = fighters[leaders[player]]
+	var progress: HeroProgress = member["progress"]
+	if stat not in LEADER_STATS or not progress.spend_stat(stat):
+		return false
+	var unit: Unit = member["unit"]
+	var base: Dictionary = state.content["military"]["wolf_leader"]
+	var stats := unit.definition
+	var hp := float(base["health"]) + progress.bonus("health")
+	unit.health += hp - float(stats["health"])
+	stats["health"] = hp
+	stats["damage"] = float(base["damage"]) + progress.bonus("power")
+	stats["interval"] = 1.0 / (1.0 / float(base["interval"]) + progress.bonus("attack_speed"))
+	stats["armor"] = float(base["armor"]) + progress.bonus("armor")
+	stats["regeneration"] = float(base["regeneration"]) + progress.bonus("regeneration")
+	unit.speed = float(base["speed"]) + progress.bonus("move_speed")
+	return true
+
+
+func can_control(state, player: int, id: int) -> bool:
+	var member: Dictionary = state.crew_member(id)
+	if member.is_empty() or member.get("kind") == "goblin_wave":
+		return false
+	if leaders.has(player) or member.has("controller"):
+		return leaders.get(player) == id and member.get("controller") == player
+	if state.units[player].health <= 0.0:
+		return false
+	if member["owner"] == player:
+		return true
+	if state.shared_control.has(Vector2i(member["owner"], player)) and state.can_assist(member["owner"], player):
+		return id < 0 or member.get("kind") == "infantry"
+	return champions.get(player, {}).get("sponsor") == member["owner"] and (id < 0 or member.get("kind") == "infantry")
 
 
 func count(owner: int, kind: String = "") -> int:
 	var result := 0
 	for member: Dictionary in fighters.values():
-		result += int(member["owner"] == owner and (kind.is_empty() or member["kind"] == kind))
+		result += int(member["owner"] == owner and not member.has("controller") and (kind.is_empty() or member["kind"] == kind))
 	return result
 
 
@@ -109,12 +167,14 @@ func group_order(state, owner: int, command: Dictionary) -> bool:
 	var did_order := false
 	var moved := 0
 	var grid: AStarGrid2D
-	if ground_order and owner == 2:
+	if ground_order and (owner == 2 or leaders.has(owner)):
 		grid = state._make_grid(1, true)
 	for id: int in members:
 		if visited.has(id):
 			continue
 		visited[id] = true
+		if not can_control(state, owner, id):
+			continue
 		if intent == "dismiss" and owner != 2 and state.forestry.dismiss(owner, id):
 			did_order = true
 			continue
@@ -122,7 +182,7 @@ func group_order(state, owner: int, command: Dictionary) -> bool:
 		var is_fighter := not member.is_empty()
 		if not is_fighter:
 			member = state.engineers.crew.get(id, {})
-		if member.get("owner") != owner or member.get("kind") == "goblin_wave":
+		if intent == "dismiss" and member.get("owner") != owner:
 			continue
 		match intent:
 			"dismiss":
@@ -159,7 +219,7 @@ func group_order(state, owner: int, command: Dictionary) -> bool:
 					elif _move_fighter(state, member, point, grid, intent == "attack_move") or (point != destination and _move_fighter(state, member, destination, grid, intent == "attack_move")):
 						path.clear()
 						did_order = true
-				elif state.engineers.move(state, owner, id, point) or (point != destination and state.engineers.move(state, owner, id, destination)):
+				elif state.engineers.move(state, member["owner"], id, point) or (point != destination and state.engineers.move(state, member["owner"], id, destination)):
 					did_order = true
 				moved += 1
 			"attack":
@@ -167,7 +227,7 @@ func group_order(state, owner: int, command: Dictionary) -> bool:
 					member["unit"].set_march()
 					member["waypoints"].clear()
 					did_order = true
-				elif not is_fighter and cell is Vector2i and state.engineers.order_repair(state, owner, id, cell):
+				elif not is_fighter and cell is Vector2i and state.engineers.order_repair(state, member["owner"], id, cell):
 					did_order = true
 	return did_order
 
@@ -236,6 +296,8 @@ func step(state) -> void:
 		state._travel(unit, unit.speed / state.ticks_per_second, false, true)
 		scouts_present = scouts_present or int(member["owner"]) == 2
 		if wolf:
+			if member.has("controller"):
+				unit.health = minf(unit.definition["health"], unit.health + float(unit.definition["regeneration"]) / state.ticks_per_second)
 			if state.inside_outpost(unit.position):
 				var heal := float(state.hunter_outpost["healing_per_second"]) / float(state.ticks_per_second)
 				unit.health = minf(float(unit.definition["health"]), unit.health + heal)
@@ -328,7 +390,32 @@ func _strike(state, member: Dictionary, order: Dictionary, area: Rect2) -> void:
 	member["next_hit"] = state.tick + state._ticks(float(unit.definition["interval"]))
 	member["swing"] = state.tick
 	member["facing"] = area.get_center() - unit.position
+	if member.has("controller"):
+		_leader_strike(state, member, order)
+		return
 	state.resolve_unit_attack(int(member["owner"]), order, float(unit.definition["damage"]), member["kind"])
+
+
+func _leader_strike(state, member: Dictionary, order: Dictionary) -> void:
+	# Keep the target reference even if the finishing blow removes it from the map.
+	var target: Variant
+	if order.has("cell"):
+		target = state.building_at(order["cell"])
+	elif order.has("target_player"):
+		target = state.units[order["target_player"]]
+	else:
+		target = state.crew_member(order["target_worker"])["unit"]
+	var before := float(target.health)
+	state.resolve_unit_attack(2, order, member["unit"].definition["damage"], "wolf", member["controller"])
+	var dealt := maxf(0.0, before - maxf(0.0, target.health))
+	var growth: HeroProgress = member["progress"]
+	var xp := dealt * float(growth.rules["damage_xp_per_health"])
+	if before > 0.0 and target.health <= 0.0:
+		if order.has("target_player"):
+			xp += float(growth.rules["kill_xp"])
+		elif order.has("cell"):
+			xp += float(growth.rules["tower_destroy_xp" if state.content["buildings"][target.kind].has("damage") else "structure_destroy_xp"])
+	growth.earn(xp)
 
 
 func _left_auto_range(state, unit: Unit, area: Rect2, order: Dictionary) -> bool:

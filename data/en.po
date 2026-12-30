@@ -1,0 +1,3360 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+# data/elf_appearance.gd
+msgid "Тёплый"
+msgstr "Warm"
+
+msgid "Фарфоровый"
+msgstr "Porcelain"
+
+msgid "Бронзовый"
+msgstr "Bronze"
+
+msgid "Оливковый"
+msgstr "Olive"
+
+msgid "Тёмный"
+msgstr "Dark"
+
+msgid "Янтарные"
+msgstr "Amber"
+
+msgid "Изумрудные"
+msgstr "Emerald"
+
+msgid "Голубые"
+msgstr "Blue"
+
+msgid "Лиловые"
+msgstr "Violet"
+
+msgid "Серые"
+msgstr "Grey"
+
+msgid "Туника путника"
+msgstr "Traveller's Tunic"
+
+msgid "Лесной жилет"
+msgstr "Woodland Vest"
+
+msgid "Парадный камзол"
+msgstr "Court Doublet"
+
+msgid "Бордовый"
+msgstr "Burgundy"
+
+msgid "Индиго"
+msgstr "Indigo"
+
+msgid "Охра"
+msgstr "Ochre"
+
+msgid "Угольный"
+msgstr "Charcoal"
+
+msgid "Льняной"
+msgstr "Linen"
+
+msgid "Короткий"
+msgstr "Short"
+
+msgid "Длинный"
+msgstr "Long"
+
+msgid "Накидка"
+msgstr "Mantle"
+
+msgid "Без плаща"
+msgstr "No cloak"
+
+msgid "Цвет игрока"
+msgstr "Player colour"
+
+msgid "Бирюзовый"
+msgstr "Turquoise"
+
+msgid "Вишнёвый"
+msgstr "Cherry"
+
+msgid "Серебристый"
+msgstr "Silver"
+
+msgid "Чёрный"
+msgstr "Black"
+
+msgid "Распущенные"
+msgstr "Loose"
+
+msgid "Хвост"
+msgstr "Ponytail"
+
+msgid "Короткие"
+msgstr "Short"
+
+msgid "Каштановые"
+msgstr "Chestnut"
+
+msgid "Светлые"
+msgstr "Blond"
+
+msgid "Медные"
+msgstr "Copper"
+
+msgid "Седые"
+msgstr "Grey"
+
+msgid "Чёрные"
+msgstr "Black"
+
+msgid "Кожа"
+msgstr "Skin tone"
+
+msgid "Глаза"
+msgstr "Eyes"
+
+msgid "Одежда"
+msgstr "Outfit"
+
+msgid "Цвет ткани"
+msgstr "Fabric colour"
+
+msgid "Плащ"
+msgstr "Cloak"
+
+msgid "Цвет плаща"
+msgstr "Cloak colour"
+
+msgid "Причёска"
+msgstr "Hairstyle"
+
+msgid "Цвет волос"
+msgstr "Hair colour"
+
+# data/player_colors.gd
+msgid "Нефритовый"
+msgstr "Jade"
+
+msgid "Синий"
+msgstr "Blue"
+
+msgid "Золотой"
+msgstr "Gold"
+
+msgid "Лиловый"
+msgstr "Lilac"
+
+msgid "Розовый"
+msgstr "Pink"
+
+# data/prototype.json
+msgid "Дубовый край"
+msgstr "Oaklands"
+
+msgid "Вересковая долина"
+msgstr "Heather Vale"
+
+msgid "Северные перевалы"
+msgstr "Northern Passes"
+
+msgid "Герой людей"
+msgstr "Human Hero"
+
+msgid "Человек"
+msgstr "Human"
+
+msgid "Тролль"
+msgstr "Troll"
+
+msgid "Дополнительное укрепление на две клетки в ширину. Улучшения повышают прочность и броню."
+msgstr "An extra line of defence two tiles wide. Upgrades increase durability and armour."
+
+msgid "Стена"
+msgstr "Wall"
+
+msgid "Деревянная"
+msgstr "Wooden"
+
+msgid "Укреплённая"
+msgstr "Reinforced"
+
+msgid "Каменная"
+msgstr "Stone"
+
+msgid "Стальная"
+msgstr "Steel"
+
+msgid "Рунная"
+msgstr "Runic"
+
+msgid "Зачарованная"
+msgstr "Enchanted"
+
+msgid "Перекрывают вход на холм и открывают улучшения ратуши и казармы. Выдели ворота, чтобы открыть или закрыть створки."
+msgstr "Blocks the hill entrance and unlocks Town Hall and Barracks upgrades. Select the gate to open or close it."
+
+msgid "Ворота"
+msgstr "Gate"
+
+msgid "Быстро стреляет по троллю в радиусе действия."
+msgstr "Fires rapidly at the troll within range."
+
+msgid "Стреловая башня"
+msgstr "Arrow Tower"
+
+msgid "Автоматически добывает золото. Улучшения увеличивают доход."
+msgstr "Produces gold automatically. Upgrades increase income."
+
+msgid "Золотая шахта"
+msgstr "Gold Mine"
+
+msgid "Шурф с рельсами"
+msgstr "Rail Shaft"
+
+msgid "Кран с бадьёй"
+msgstr "Bucket Crane"
+
+msgid "Подъёмная эстакада"
+msgstr "Hoist Platform"
+
+msgid "Машинное отделение"
+msgstr "Engine Room"
+
+msgid "Подъёмная башня"
+msgstr "Hoist Tower"
+
+msgid "Механизированный рудник"
+msgstr "Mechanised Mine"
+
+msgid "Нанимает лесорубов Т1–Т3. Рабочие рубят ближайшие доступные деревья и приносят груз на лесопилку."
+msgstr "Trains T1–T3 lumberjacks. They chop the nearest accessible trees and deliver wood to the sawmill."
+
+msgid "Лесопилка"
+msgstr "Sawmill"
+
+msgid "Добывает кристаллы для исследований и продвинутых построек. Доступен с ратушей II уровня."
+msgstr "Extracts crystals for research and advanced buildings. Requires a level II Town Hall."
+
+msgid "Кристальный карьер"
+msgstr "Crystal Quarry"
+
+msgid "Редкие залпы с высоким физическим уроном."
+msgstr "Fires slowly but deals heavy physical damage."
+
+msgid "Пушечная башня"
+msgstr "Cannon Tower"
+
+msgid "Выстрелы замедляют движение и атаки тролля."
+msgstr "Slows the troll's movement and attacks."
+
+msgid "Ледяная башня"
+msgstr "Frost Tower"
+
+msgid "Выстрелы поджигают тролля и наносят периодический урон."
+msgstr "Sets the troll ablaze, dealing damage over time."
+
+msgid "Огненная башня"
+msgstr "Fire Tower"
+
+msgid "Наносит магический урон и сжигает ману."
+msgstr "Deals magic damage and burns mana."
+
+msgid "Магическая башня"
+msgstr "Arcane Tower"
+
+msgid "Накладывает яд и ослабляет восстановление здоровья."
+msgstr "Poisons the target and reduces health regeneration."
+
+msgid "Ядовитая башня"
+msgstr "Poison Tower"
+
+msgid "Нанимает пехоту до Т4. На Т3 призывает героя для погибшего союзника. На Т4 нанимает Стражей цитадели."
+msgstr "Trains infantry up to T4. At T3, summon a hero for a fallen ally. At T4, train Citadel Guards."
+
+msgid "Казарма"
+msgstr "Barracks"
+
+msgid "Крепость тролля. Каждый уровень добавляет 4 золота в секунду. С Т5 призывает гоблинов к флажку на холме раз в 90 с. Если люди разрушат крепость, они победят."
+msgstr "Each level grants 4 gold per second. From T5, send goblins to a hill rally point every 90 seconds. Humans win if they destroy this stronghold."
+
+msgid "Крепость тролля"
+msgstr "Troll Stronghold"
+
+msgid "Нанимает инженеров, которые подходят к зданиям и чинят их. Каждый уровень казармы открывает следующий тир."
+msgstr "Trains engineers who move to damaged buildings and repair them. Each upgrade unlocks the next tier."
+
+msgid "Казарма инженеров"
+msgstr "Engineer Barracks"
+
+msgid "Увеличивает радиус обнаружения тролля."
+msgstr "Increases the range at which you can spot the troll."
+
+msgid "Обсерватория"
+msgstr "Observatory"
+
+msgid "Открывает исследования для всей базы: от брони до дохода."
+msgstr "Unlocks research for your entire base, from armour to income."
+
+msgid "Исследовательский центр"
+msgstr "Research Centre"
+
+msgid "Продаёт строителю зелья и снаряжение для защиты и ремонта."
+msgstr "Sells potions and equipment for defence and repairs."
+
+msgid "Волшебная лавка"
+msgstr "Magic Shop"
+
+msgid "Лавка"
+msgstr "Shop"
+
+msgid "Дерево"
+msgstr "Tree"
+
+msgid "Даёт золото и открывает новые технологии. Палатка постепенно превращается в крепость. Для улучшений нужны свои ворота."
+msgstr "Produces gold and unlocks technology. The tent grows into a castle. Build your own gate to upgrade it."
+
+msgid "Ратуша"
+msgstr "Town Hall"
+
+msgid "Палатка"
+msgstr "Tent"
+
+msgid "Деревянный дом"
+msgstr "Wooden House"
+
+msgid "Дом старосты"
+msgstr "Elder's House"
+
+msgid "Укреплённая ратуша"
+msgstr "Fortified Town Hall"
+
+msgid "Замок"
+msgstr "Castle"
+
+msgid "Ополченец"
+msgstr "Militiaman"
+
+msgid "Солдат"
+msgstr "Soldier"
+
+msgid "Тяжёлый солдат"
+msgstr "Heavy Soldier"
+
+msgid "Страж цитадели"
+msgstr "Citadel Guard"
+
+msgid "Волк"
+msgstr "Wolf"
+
+msgid "Гоблинский отряд"
+msgstr "Goblin Squad"
+
+msgid "Гоблинский отряд ветеранов"
+msgstr "Veteran Goblin Squad"
+
+msgid "Вожак волков"
+msgstr "Wolf Pack Leader"
+
+msgid "Лесоруб Т1"
+msgstr "T1 Lumberjack"
+
+msgid "Лесоруб Т2"
+msgstr "T2 Lumberjack"
+
+msgid "Лесоруб Т3"
+msgstr "T3 Lumberjack"
+
+msgid "Инженер T1"
+msgstr "T1 Engineer"
+
+msgid "Инженер T2"
+msgstr "T2 Engineer"
+
+msgid "Инженер T3"
+msgstr "T3 Engineer"
+
+msgid "Сильный удар по выбранному строителю или сооружению."
+msgstr "Strikes the selected builder or structure with a powerful blow."
+
+msgid "Сокрушительный удар"
+msgstr "Crushing Blow"
+
+msgid "Ускоряет атаки и движение. Временно снижает броню."
+msgstr "Increases attack and movement speed. Temporarily reduces armour."
+
+msgid "Берсерк"
+msgstr "Berserk"
+
+msgid "Тролль скрывается. Обычная атака или атакующая способность сразу снимает невидимость."
+msgstr "Makes the troll invisible. Attacking or using an offensive ability breaks stealth."
+
+msgid "Покров тени"
+msgstr "Shadow Veil"
+
+msgid "Наносит магический урон обнаруженным постройкам вокруг тролля."
+msgstr "Deals magic damage to nearby buildings the troll can see."
+
+msgid "Землетрясение"
+msgstr "Earthquake"
+
+msgid "Выбери точку на карте или миникарте. Открывает обзор даже за скалами на 10 с. Каждый ранг добавляет клетку к радиусу."
+msgstr "Select a point on the map or minimap to reveal the area for 10 seconds, even beyond cliffs. Each rank adds one tile to the radius."
+
+msgid "Разведка"
+msgstr "Scout"
+
+msgid "Через 4 с переносит к костру. В сфере нельзя двигаться или атаковать. Урон проходит. Каждый ранг сокращает перезарядку на 10 с."
+msgstr "Returns you to the campfire after 4 seconds. You cannot move or attack inside the sphere and can still take damage. Each rank cuts the cooldown by 10 seconds."
+
+msgid "Телепорт на базу"
+msgstr "Return to Camp"
+
+msgid "Толстая кожа"
+msgstr "Thick Skin"
+
+msgid "Повышает броню и снижает входящий физический урон."
+msgstr "Increases armour, reducing incoming physical damage."
+
+msgid "Броня"
+msgstr "Armour"
+
+msgid "Грабёж"
+msgstr "Plunder"
+
+msgid "Больше золота за урон от твоих атак и способностей.\nПовторный урон после ремонта тоже приносит золото.\nОтряды, награды за убийство и опыт не получают бонус."
+msgstr "Gain more gold for damage from your attacks and abilities.\nDamaging repaired structures earns gold again.\nDoes not increase troop earnings, kill rewards or XP."
+
+msgid "Золото за урон"
+msgstr "Gold from damage"
+
+msgid "\nЗа 100 урона тролля — %d зол. (Грабёж +%d%%)\nЗа 100 урона отрядов — %d зол."
+msgstr "\nPer 100 damage by the troll — %d gold (Plunder +%d%%)\nPer 100 damage by troops — %d gold"
+
+msgid "\nКрит по воротам и живым целям — %d%% (×%.2f)"
+msgstr "\nCrit chance against gates and living targets — %d%% (×%.2f)"
+
+msgid "Разрушитель"
+msgstr "Demolisher"
+
+msgid "Усиливает обычные удары по воротам и стенам.\nНе умножает дополнительный урон молотов."
+msgstr "Increases basic attack damage against gates and walls.\nDoes not multiply bonus damage from mauls."
+
+msgid "Урон укреплениям"
+msgstr "Siege damage"
+
+msgid "Адаптация"
+msgstr "Adaptation"
+
+msgid "Каждое попадание даёт 1,2% защиты от такого же урона на 8 с.\nФизическая и магическая защита накапливаются отдельно.\nПовторное попадание обновляет время защиты."
+msgstr "Each hit grants 1.2% resistance to that damage type for 8 seconds.\nPhysical and magic resistance stack separately.\nAnother hit refreshes the duration."
+
+msgid "Предел защиты"
+msgstr "Resistance cap"
+
+msgid "Ярость"
+msgstr "Rage"
+
+msgid "Чем меньше здоровья, тем сильнее атаки.\nПри половине здоровья действует половина бонуса."
+msgstr "Your attacks grow stronger as your health drops.\nAt half health you get half the bonus."
+
+msgid "Макс. бонус урона"
+msgstr "Max damage bonus"
+
+msgid "Ускоряет строительство и модернизацию."
+msgstr "Speeds up construction and upgrades."
+
+msgid "Ускоренное строительство"
+msgstr "Rapid Construction"
+
+msgid "Скрывает строителя до строительства, ремонта или применения другого навыка."
+msgstr "Hides the builder until they build, repair or use another ability."
+
+msgid "Невидимость"
+msgstr "Invisibility"
+
+msgid "Временно увеличивает скорость строителя."
+msgstr "Temporarily increases the builder's movement speed."
+
+msgid "Побег"
+msgstr "Escape"
+
+msgid "Мгновенно переносит строителя к указанной точке. Если она далеко, переносит в её сторону на максимально возможную дальность."
+msgstr "Instantly moves the builder to the target location. If it is out of range, blink as far as possible in that direction."
+
+msgid "Блинк"
+msgstr "Blink"
+
+msgid "Временно снижает урон по строителю или выбранному союзному сооружению."
+msgstr "Temporarily reduces damage to the builder or a targeted allied structure."
+
+msgid "Магический щит"
+msgstr "Magic Shield"
+
+msgid "Мгновенно восстанавливает прочность выбранного сооружения."
+msgstr "Instantly restores durability to the selected structure."
+
+msgid "Аварийный ремонт"
+msgstr "Emergency Repair"
+
+msgid "Оглушает видимого тролля и прерывает его удар."
+msgstr "Stuns a visible troll and interrupts its attack."
+
+msgid "Громовой удар"
+msgstr "Thunder Strike"
+
+msgid "На 7 с снижает на 60% урон по выбранным союзным воротам."
+msgstr "Reduces damage to the targeted allied gate by 60% for 7 seconds."
+
+msgid "Щит ворот"
+msgstr "Gate Shield"
+
+msgid "Переносит героя по направлению курсора к ближайшей доступной точке в пределах дальности."
+msgstr "Blinks towards the cursor to the nearest available point within range."
+
+msgid "Блинк героя"
+msgstr "Hero Blink"
+
+msgid "Лечебное зелье"
+msgstr "Healing Potion"
+
+msgid "Мгновенно восстанавливает 40 здоровья."
+msgstr "Instantly restores 40 health."
+
+msgid "Зелье маны"
+msgstr "Mana Potion"
+
+msgid "Мгновенно восстанавливает 40 маны."
+msgstr "Instantly restores 40 mana."
+
+msgid "Свиток защиты"
+msgstr "Scroll of Protection"
+
+msgid "На 8 с снижает получаемый строителем урон на 36%."
+msgstr "Reduces damage taken by the builder by 36% for 8 seconds."
+
+msgid "Аварийный набор"
+msgstr "Emergency Kit"
+
+msgid "На 24 с усиливает ремонт строителя на 60% от базового значения."
+msgstr "Boosts the builder's repair rate by 60% of the base rate for 24 seconds."
+
+msgid "Зелье ветра"
+msgstr "Wind Potion"
+
+msgid "На 7 с повышает скорость движения на 2,5 клетки в секунду."
+msgstr "Increases movement speed by 2.5 tiles per second for 7 seconds."
+
+msgid "Порошок тумана"
+msgstr "Mist Powder"
+
+msgid "Скрывает строителя от тролля на 7 с. Строительство и другие действия могут снять скрытность."
+msgstr "Hides the builder from the troll for 7 seconds. Construction and other actions can break stealth."
+
+msgid "Свиток зодчего"
+msgstr "Architect's Scroll"
+
+msgid "На 12 с ускоряет строительство и работы в своих зданиях в полтора раза."
+msgstr "Speeds up construction and production in your buildings by 50% for 12 seconds."
+
+msgid "Эликсир обновления"
+msgstr "Elixir of Renewal"
+
+msgid "Восстанавливает по 8 здоровья в секунду на протяжении 10 с."
+msgstr "Restores 8 health per second for 10 seconds."
+
+msgid "Башни наносят на 20% больше базового урона за ранг."
+msgstr "Each rank adds 20% of base tower damage."
+
+msgid "Наконечники"
+msgstr "Arrowheads"
+
+msgid "Каждый ранг добавляет 18% к темпу стрельбы башен."
+msgstr "Each rank increases tower firing speed by 18%."
+
+msgid "Быстрый взвод"
+msgstr "Quick Reload"
+
+msgid "Каждый ранг даёт всем сооружениям +12 брони."
+msgstr "Each rank grants all structures 12 armour."
+
+msgid "Укрепление"
+msgstr "Fortification"
+
+msgid "Каждый ранг усиливает ремонт сооружений на 30% от базового значения."
+msgstr "Each rank increases repairs by 30% of the base rate."
+
+msgid "Инструменты"
+msgstr "Tools"
+
+msgid "Каждый ранг увеличивает доход от зданий на 25% от базового значения."
+msgstr "Each rank increases building income by 25% of base income."
+
+msgid "Управление"
+msgstr "Administration"
+
+msgid "За каждый ранг башни стреляют на одну клетку дальше."
+msgstr "Each rank extends tower range by one tile."
+
+msgid "Дальномеры"
+msgstr "Rangefinders"
+
+msgid "Каждый ранг добавляет 23 процентных пункта защиты сооружений от магии. Предел сопротивления — 80%."
+msgstr "Each rank adds 23 percentage points to building magic resistance, up to 80%."
+
+msgid "Защитные руны"
+msgstr "Warding Runes"
+
+msgid "Магические ядра"
+msgstr "Arcane Cores"
+
+msgid "Открывает Магическую башню в списке специализаций."
+msgstr "Unlocks the Arcane Tower specialisation."
+
+msgid "Алхимические снаряды"
+msgstr "Alchemical Shells"
+
+msgid "Открывает Ядовитую башню в списке специализаций."
+msgstr "Unlocks the Poison Tower specialisation."
+
+msgid "Оружейная"
+msgstr "Armoury"
+
+msgid "Обереги"
+msgstr "Charms"
+
+msgid "Походная лавка"
+msgstr "Trail Supplies"
+
+msgid "Осадный молот Кальдеры"
+msgstr "Caldera Siege Hammer"
+
+msgid "Рукавицы раската"
+msgstr "Thunderclap Gauntlets"
+
+msgid "Жнец багровой луны"
+msgstr "Crimson Moon Reaper"
+
+msgid "Щит последней твердыни"
+msgstr "Shield of the Last Bastion"
+
+msgid "Поножи семи ветров"
+msgstr "Greaves of the Seven Winds"
+
+msgid "Горный разлом"
+msgstr "Mountain Rift"
+
+msgid "Кувалда сокрушителя"
+msgstr "Crusher's Maul"
+
+msgid "Горн ярости"
+msgstr "Horn of Fury"
+
+msgid "Набат вечной грозы"
+msgstr "Everstorm Bell"
+
+msgid "Клык дуэлянта"
+msgstr "Duellist's Fang"
+
+msgid "Лезвие рока"
+msgstr "Doomblade"
+
+msgid "Обсидиановая кираса"
+msgstr "Obsidian Cuirass"
+
+msgid "Неугасимый уголь"
+msgstr "Undying Ember"
+
+msgid "Ночной бастион"
+msgstr "Night Bastion"
+
+msgid "Кровавый договор"
+msgstr "Blood Pact"
+
+msgid "Сапоги беспокойных ветров"
+msgstr "Boots of Restless Winds"
+
+msgid "Компас разломов"
+msgstr "Rift Compass"
+
+msgid "Крылья бури"
+msgstr "Storm Wings"
+
+msgid "Зазубренное копьё"
+msgstr "Barbed Spear"
+
+msgid "Каменный талисман"
+msgstr "Stone Talisman"
+
+msgid "Пояс гонца"
+msgstr "Courier's Belt"
+
+msgid "Клык кровопийцы"
+msgstr "Bloodsucker's Fang"
+
+msgid "Маска шамана"
+msgstr "Shaman's Mask"
+
+msgid "Шпоры загонщика"
+msgstr "Beater's Spurs"
+
+msgid "Копьё креполома"
+msgstr "Siegebreaker Spear"
+
+msgid "Венец алой клятвы"
+msgstr "Crown of the Scarlet Oath"
+
+msgid "Пояс неукротимого ветра"
+msgstr "Belt of the Wild Wind"
+
+msgid "Кувалда осады"
+msgstr "Siege Maul"
+
+msgid "Клинок раскола"
+msgstr "Sundering Blade"
+
+msgid "Бубен похода"
+msgstr "Marching Drum"
+
+msgid "Рунный панцирь"
+msgstr "Runic Plate"
+
+msgid "Родниковое ядро"
+msgstr "Wellspring Core"
+
+msgid "Хранитель тумана"
+msgstr "Mist Warden"
+
+msgid "Сапоги грозы"
+msgstr "Storm Boots"
+
+msgid "Кольцо пыльной бури"
+msgstr "Sandstorm Ring"
+
+msgid "Печать спешки"
+msgstr "Seal of Haste"
+
+msgid "Молот великана"
+msgstr "Giant's Hammer"
+
+msgid "Чёрная секира"
+msgstr "Black Battleaxe"
+
+msgid "Барабан великой охоты"
+msgstr "Drum of the Great Hunt"
+
+msgid "Обсидиановый доспех"
+msgstr "Obsidian Armour"
+
+msgid "Сердце древнего"
+msgstr "Heart of the Ancient"
+
+msgid "Щит Пустоты"
+msgstr "Void Shield"
+
+msgid "Поступь громовержца"
+msgstr "Thunderlord's Treads"
+
+msgid "Кольцо урагана"
+msgstr "Hurricane Ring"
+
+msgid "Компас вихревых троп"
+msgstr "Compass of Winding Paths"
+
+msgid "Зубцы из кремня"
+msgstr "Flint Teeth"
+
+msgid "Секира кузни"
+msgstr "Forge Axe"
+
+msgid "Багровый клык"
+msgstr "Crimson Fang"
+
+msgid "Барабан натиска"
+msgstr "War Drum"
+
+msgid "Молот разлома"
+msgstr "Rift Hammer"
+
+msgid "Панцирь коры"
+msgstr "Bark Armour"
+
+msgid "Янтарный оберег"
+msgstr "Amber Charm"
+
+msgid "Сердце гранита"
+msgstr "Granite Heart"
+
+msgid "Щит из сланца"
+msgstr "Slate Shield"
+
+msgid "Венец стража"
+msgstr "Guardian's Crown"
+
+msgid "Сапоги следопыта"
+msgstr "Tracker's Boots"
+
+msgid "Перо бури"
+msgstr "Storm Feather"
+
+msgid "Искристая шпора"
+msgstr "Spark Spur"
+
+msgid "Кольцо порыва"
+msgstr "Ring of Gusts"
+
+msgid "Компас вихря"
+msgstr "Whirlwind Compass"
+
+msgid "Осколок родника"
+msgstr "Wellspring Shard"
+
+msgid "Лунный камень"
+msgstr "Moonstone"
+
+msgid "Звезда глубин"
+msgstr "Star of the Depths"
+
+msgid "Настой ярости"
+msgstr "Draught of Fury"
+
+msgid "Свиток возврата"
+msgstr "Recall Scroll"
+
+msgid "Ясный настой"
+msgstr "Clear Mind Tonic"
+
+msgid "Перекованный клинок"
+msgstr "Reforged Blade"
+
+msgid "Панцирь хранителя"
+msgstr "Warden's Armour"
+
+msgid "Шаг грозы"
+msgstr "Stormstride"
+
+# network/lan_session.gd
+msgid "Лобби"
+msgstr "Lobby"
+
+msgid "Лобби открыто   ·   UDP %d"
+msgstr "Lobby open   ·   UDP %d"
+
+msgid "Лобби открыто. Доступен вход по IP и порту %d."
+msgstr "Lobby open. Join by IP on port %d."
+
+msgid "Подключение к %s…"
+msgstr "Connecting to %s…"
+
+msgid "Игрок %d"
+msgstr "Player %d"
+
+msgid "%d мс"
+msgstr "%d ms"
+
+msgid "Связь с хозяином не восстановлена за 60 секунд"
+msgstr "Could not reconnect to the host within 60 seconds"
+
+msgid "Сетевое подключение закрыто"
+msgstr "Connection closed"
+
+msgid "Игрок отключился перед стартом матча"
+msgstr "A player disconnected before the match started"
+
+msgid "Подключено. Открываем лобби…"
+msgstr "Connected. Opening lobby…"
+
+msgid "Не удалось подключиться"
+msgstr "Connection failed"
+
+msgid "Хозяин отключился"
+msgstr "The host disconnected"
+
+msgid "Хозяин не назначил место в матче"
+msgstr "The host did not assign a player slot"
+
+msgid "Матч начнётся через %d с"
+msgstr "Match starts in %d s"
+
+msgid "Загрузка карты…"
+msgstr "Loading map…"
+
+msgid "Godot не открыл сцену матча (%s)"
+msgstr "Godot could not load the match scene (%s)"
+
+msgid " · Тролль"
+msgstr " · Troll"
+
+msgid " · Вожак"
+msgstr " · Pack Leader"
+
+msgid " · Наблюдатель"
+msgstr " · Spectator"
+
+msgid "Истекло время ожидания загрузки карты у игроков"
+msgstr "Timed out waiting for players to load the map"
+
+msgid "Матч потерял синхронизацию"
+msgstr "Match out of sync"
+
+# network/room_access.gd
+msgid "Ошибка входа"
+msgstr "Unable to join"
+
+msgid "Версии игры различаются"
+msgstr "Game versions do not match"
+
+msgid "Место недоступно"
+msgstr "Slot unavailable"
+
+msgid "Матч уже идёт"
+msgstr "Match already in progress"
+
+msgid "Неверный пароль"
+msgstr "Incorrect password"
+
+# simulation/development.gd
+msgid "Выбери своё сооружение"
+msgstr "Select one of your structures"
+
+msgid "Выбери крепость тролля"
+msgstr "Select the Troll Stronghold"
+
+msgid "Доступно после начала охоты"
+msgstr "Available when the hunt begins"
+
+msgid "Выбери ратушу"
+msgstr "Select a Town Hall"
+
+msgid "Максимальный уровень уже достигнут или заказан"
+msgstr "Maximum level reached or already queued"
+
+msgid "Здание не улучшается"
+msgstr "This building cannot be upgraded"
+
+msgid "Выбери исследовательский центр"
+msgstr "Select a Research Centre"
+
+msgid "Исследование уже изучено или заказано"
+msgstr "Already researched or queued"
+
+msgid "Исследовательский центр · нужен уровень %d"
+msgstr "Research Centre · requires level %d"
+
+msgid "Нет доступного ранга"
+msgstr "No ranks available"
+
+msgid "Выбери обычную стрелковую башню"
+msgstr "Select a basic Arrow Tower"
+
+msgid "Специализация уже заказана"
+msgstr "Specialisation already queued"
+
+msgid "Специализация доступна только башне I уровня"
+msgstr "Only level 1 towers can specialise"
+
+msgid "Ратуша · нужен уровень %d"
+msgstr "Town Hall · level %d required"
+
+msgid "Требуется исследование «%s»"
+msgstr "Research required — %s"
+
+msgid "Наём волков доступен в крепости после начала охоты"
+msgstr "Train wolves at the stronghold once the hunt begins"
+
+msgid "Выбери казарму"
+msgstr "Select a Barracks"
+
+msgid "Казарма · нужен уровень %d"
+msgstr "Barracks · level %d required"
+
+msgid "Лимит отряда: %d"
+msgstr "Squad limit: %d"
+
+msgid "Казарма · нужен уровень 3"
+msgstr "Barracks · level 3 required"
+
+msgid "Игрок недоступен для призыва"
+msgstr "Player unavailable for summoning"
+
+msgid "Игрок уже ожидает призыва"
+msgstr "Player already awaiting a summon"
+
+msgid "Выбери лесопилку"
+msgstr "Select a Sawmill"
+
+msgid "Неизвестный класс лесоруба"
+msgstr "Unknown lumberjack tier"
+
+msgid "Все места лесорубов заняты или заказаны"
+msgstr "All lumberjack slots are taken or reserved"
+
+msgid "Выбери казарму инженеров"
+msgstr "Select an Engineer Barracks"
+
+msgid "Казарма инженеров · нужен уровень %d"
+msgstr "Engineer Barracks · level %d required"
+
+msgid "Лимит инженеров · 3 на игрока"
+msgstr "Engineer limit · 3 per player"
+
+msgid "Выбери волшебную лавку"
+msgstr "Select a Magic Shop"
+
+msgid "Инвентарь заполнен"
+msgstr "Inventory full"
+
+msgid "Неизвестный заказ"
+msgstr "Unknown order"
+
+msgid "Построй здание «%s»"
+msgstr "Build a %s"
+
+msgid "%s · нужен уровень %d"
+msgstr "%s · level %d required"
+
+# simulation/match_state.gd
+msgid "Нужна крепость Т%d"
+msgstr "T%d Stronghold required"
+
+msgid "Следующая волна через %d с"
+msgstr "Next wave in %d s"
+
+msgid "Поставь точку сбора крепости на вершине холма."
+msgstr "Set the stronghold rally point on a hilltop."
+
+msgid "Здание разрушено"
+msgstr "Building destroyed"
+
+msgid "Строительство доступно строителю"
+msgstr "Only builders can construct buildings"
+
+msgid "Строительство недоступно"
+msgstr "Construction unavailable"
+
+msgid "Строитель уже строит"
+msgstr "Builder is already building"
+
+msgid "Неизвестная постройка"
+msgstr "Unknown building"
+
+msgid "У строителя уже есть лагерь"
+msgstr "You already have a Town Hall"
+
+msgid "Требуется ратуша уровня %d"
+msgstr "Requires a level %d Town Hall"
+
+msgid "Здесь уже запланирована стройка"
+msgstr "Construction already planned here"
+
+msgid "Постройка выходит за пределы карты"
+msgstr "Outside the map"
+
+msgid "Здесь обрыв"
+msgstr "Cliff in the way"
+
+msgid "Клетки заняты постройкой"
+msgstr "Blocked by a building"
+
+msgid "Клетки заняты юнитом"
+msgstr "Blocked by a unit"
+
+msgid "Юнит входит в эти клетки"
+msgstr "A unit is entering these tiles"
+
+msgid "Клетки заняты рабочим"
+msgstr "Blocked by a worker"
+
+msgid "Подготовка"
+msgstr "Preparation"
+
+msgid "Поздняя игра"
+msgstr "Late game"
+
+msgid "Средняя игра"
+msgstr "Mid game"
+
+msgid "Начало охоты"
+msgstr "The hunt begins"
+
+msgid "золота"
+msgstr "gold"
+
+msgid "древесины"
+msgstr "wood"
+
+msgid "кристаллов"
+msgstr "crystals"
+
+msgid "Не хватает "
+msgstr "Missing "
+
+msgid "Очередь заполнена · %d заказов"
+msgstr "Queue full · %d orders"
+
+msgid "Подойди к лавке"
+msgstr "Move closer to the shop"
+
+msgid "Игрок %s получил приглашение"
+msgstr "Player %s received an invitation"
+
+msgid "Улучши крепость тролля до Т%d"
+msgstr "Upgrade the Troll Stronghold to T%d"
+
+msgid "Неизвестный артефакт"
+msgstr "Unknown artefact"
+
+msgid "Собирается из компонентов"
+msgstr "Crafted from components"
+
+msgid "Подойди к нужной лавке"
+msgstr "Move closer to the right shop"
+
+msgid "Этот артефакт уже в сумке"
+msgstr "You already have this artefact"
+
+msgid "Нужен свободный слот"
+msgstr "Free slot required"
+
+msgid "Не хватает золота"
+msgstr "Not enough gold"
+
+msgid "Улучшение недоступно"
+msgstr "Upgrade unavailable"
+
+msgid "Нет рецепта"
+msgstr "No recipe"
+
+msgid "Выбери пустую ячейку или один из компонентов"
+msgstr "Select an empty slot or a component"
+
+msgid "Артефакт уже в сумке"
+msgstr "Artefact already in bag"
+
+msgid "Нужны компоненты"
+msgstr "Components required"
+
+msgid "Такое исследование уже идёт"
+msgstr "Research already in progress"
+
+msgid "Ожидает предыдущего ранга"
+msgstr "Waiting for the previous rank"
+
+msgid "Недоступно"
+msgstr "Unavailable"
+
+msgid "Тролль ещё в лагере"
+msgstr "The troll is still in camp"
+
+msgid "Идёт телепортация"
+msgstr "Teleporting"
+
+msgid "Выбери способность в книге навыков"
+msgstr "Select an ability in the skill book"
+
+msgid "Тролль оглушён"
+msgstr "Troll stunned"
+
+msgid "Изучи способность"
+msgstr "Learn this ability first"
+
+msgid "Недостаточно маны"
+msgstr "Not enough mana"
+
+msgid "Перезарядка"
+msgstr "On cooldown"
+
+msgid "%s · ресурсы возвращены"
+msgstr "%s · resources refunded"
+
+msgid "Игрок %d не ответил"
+msgstr "Player %d did not respond"
+
+msgid "Призыв отменён"
+msgstr "Summon cancelled"
+
+msgid "Игрок %d отказался"
+msgstr "Player %d declined"
+
+msgid "Нет места для призыва"
+msgstr "No room to summon"
+
+msgid "Нет места для появления у здания"
+msgstr "No room to spawn near the building"
+
+msgid "Игрок %d принял призыв"
+msgstr "Player %d accepted the summon"
+
+# view/building_queue.gd
+msgid "Осталось %.1f с"
+msgstr "%.1f s remaining"
+
+msgid "Выход занят"
+msgstr "Exit blocked"
+
+msgid "Ожидает начала"
+msgstr "Waiting to start"
+
+msgid "Очередь · %s"
+msgstr "Queue · %s"
+
+msgid "%s · уровень %d"
+msgstr "%s · level %d"
+
+msgid "Специализация · %s"
+msgstr "Specialisation · %s"
+
+msgid "Герой · игрок "
+msgstr "Hero · player "
+
+msgid "Вожак волков · игрок "
+msgstr "Wolf Pack Leader · player "
+
+# view/chat_panel.gd
+msgid "Переключить между командным и общим чатом"
+msgstr "Switch between team and all chat"
+
+msgid "Сообщение в лобби…"
+msgstr "Message the lobby…"
+
+msgid "Сообщение…"
+msgstr "Message…"
+
+msgid "Отправить"
+msgstr "Send"
+
+msgid "Команда"
+msgstr "Team"
+
+msgid "Все"
+msgstr "All"
+
+msgid "[Команда] "
+msgstr "[Team] "
+
+msgid "[Все] "
+msgstr "[All] "
+
+# view/construction_site.gd
+msgid "В пути"
+msgstr "On the way"
+
+# view/control_groups.gd
+msgid "Группа %d очищена"
+msgstr "Group %d cleared"
+
+msgid "Группа %d сохранена"
+msgstr "Group %d saved"
+
+msgid "Группа %d пуста"
+msgstr "Group %d is empty"
+
+msgid "Группа %d  ·  %d"
+msgstr "Group %d  ·  %d"
+
+# view/elf_customizer.gd
+msgid "Внешность строителя"
+msgstr "Builder Appearance"
+
+msgid "Сбросить внешность"
+msgstr "Reset appearance"
+
+msgid "Назад"
+msgstr "Back"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Повернуть влево"
+msgstr "Rotate left"
+
+msgid "Перетащи, чтобы повернуть"
+msgstr "Drag to rotate"
+
+msgid "Повернуть вправо"
+msgstr "Rotate right"
+
+msgid "Не удалось сохранить внешность"
+msgstr "Could not save appearance"
+
+# view/faction_dock.gd
+msgid "Выбрать своего персонажа"
+msgstr "Select your character"
+
+msgid "Навести камеру на выделение"
+msgstr "Centre camera on selection"
+
+msgid "Очистить очередь"
+msgstr "Clear queue"
+
+msgid "Выбрать всех инженеров"
+msgstr "Select all engineers"
+
+msgid "Выбрать всех солдат"
+msgstr "Select all soldiers"
+
+msgid "Развитие · %d очк."
+msgstr "Progression · %d pts"
+
+msgid "Урон"
+msgstr "Damage"
+
+msgid "Здоровье"
+msgstr "Health"
+
+msgid "Ударов в секунду"
+msgstr "Attacks per second"
+
+msgid "Здоровья в секунду"
+msgstr "Health per second"
+
+msgid "Скорость"
+msgstr "Speed"
+
+msgid "%s · +%s за очко"
+msgstr "%s · +%s per point"
+
+msgid "Ур. "
+msgstr "Lv. "
+
+# view/game_bindings.gd
+msgid "Выделение и подтверждение"
+msgstr "Select and confirm"
+
+msgid "Приказ мышью"
+msgstr "Issue order"
+
+msgid "Атака по пути"
+msgstr "Attack move"
+
+msgid "Идти в точку"
+msgstr "Move to point"
+
+msgid "Остановиться"
+msgstr "Stop"
+
+msgid "Режим метки на карте"
+msgstr "Map ping mode"
+
+msgid "Очередь и добавление к выделению"
+msgstr "Queue orders / add to selection"
+
+msgid "Меню матча / назад"
+msgstr "Match menu / back"
+
+msgid "Выбрать своего персонажа и навести камеру"
+msgstr "Select and focus your character"
+
+msgid "Снести своё здание / распустить отряд"
+msgstr "Demolish building / disband squad"
+
+msgid "Настройки"
+msgstr "Settings"
+
+msgid "Включить сетку"
+msgstr "Toggle grid"
+
+msgid "Сменить роль в одиночной игре"
+msgstr "Switch roles in solo mode"
+
+msgid "Строительство строителя / навыки тролля"
+msgstr "Builder construction / troll skills"
+
+msgid "Навыки строителя / характеристики тролля"
+msgstr "Builder skills / troll stats"
+
+msgid "Строить стену"
+msgstr "Build wall"
+
+msgid "Снос своего здания"
+msgstr "Demolish own building"
+
+msgid "Улучшить здание"
+msgstr "Upgrade building"
+
+msgid "Строить башню"
+msgstr "Build tower"
+
+msgid "Строить ратушу"
+msgstr "Build Town Hall"
+
+msgid "Строить ворота"
+msgstr "Build gate"
+
+msgid "Открыть или закрыть ворота"
+msgstr "Open or close gate"
+
+msgid "Повернуть постройку"
+msgstr "Rotate building"
+
+msgid "Ремонт здания"
+msgstr "Repair building"
+
+msgid "Открыть команды выбранного здания"
+msgstr "Selected building commands"
+
+msgid "Открыть призыв героя"
+msgstr "Open hero summons"
+
+msgid "Продать предмет под указателем"
+msgstr "Sell item under cursor"
+
+msgid "Камера вверх"
+msgstr "Pan up"
+
+msgid "Камера вниз"
+msgstr "Pan down"
+
+msgid "Камера влево"
+msgstr "Pan left"
+
+msgid "Камера вправо"
+msgstr "Pan right"
+
+msgid "Перетащить камеру"
+msgstr "Drag camera"
+
+msgid "Приблизить"
+msgstr "Zoom in"
+
+msgid "Отдалить"
+msgstr "Zoom out"
+
+msgid "ЛКМ"
+msgstr "LMB"
+
+msgid "ПКМ"
+msgstr "RMB"
+
+msgid "СКМ"
+msgstr "MMB"
+
+msgid "Колесо ↑"
+msgstr "Wheel ↑"
+
+msgid "Колесо ↓"
+msgstr "Wheel ↓"
+
+msgid "Колесо ←"
+msgstr "Wheel ←"
+
+msgid "Колесо →"
+msgstr "Wheel →"
+
+msgid "Мышь 4"
+msgstr "Mouse 4"
+
+msgid "Мышь 5"
+msgstr "Mouse 5"
+
+msgid "Приказы"
+msgstr "Orders"
+
+msgid "Камера"
+msgstr "Camera"
+
+msgid "Использовать предмет %d"
+msgstr "Use item %d"
+
+msgid "Инвентарь"
+msgstr "Inventory"
+
+msgid "Строить: "
+msgstr "Build: "
+
+msgid "Строительство"
+msgstr "Construction"
+
+msgid "Навыки строителя"
+msgstr "Builder skills"
+
+msgid "Навыки тролля"
+msgstr "Troll skills"
+
+msgid "Навыки героя"
+msgstr "Hero skills"
+
+# view/human_choice.gd
+msgid "Исследовательский центр · нужен уровень "
+msgstr "Research Centre · level required "
+
+msgid "Нужен центр Т"
+msgstr "Requires Research T"
+
+msgid "Бесплатно"
+msgstr "Free"
+
+# view/hunter_hud.gd
+msgid "Способности"
+msgstr "Abilities"
+
+msgid "Идти"
+msgstr "Move"
+
+msgid "Укажи точку перемещения."
+msgstr "Choose a destination."
+
+msgid "Стоп"
+msgstr "Stop"
+
+msgid "Остановиться и сбросить очередь приказов."
+msgstr "Stop and clear queued orders."
+
+msgid "Укажи точку. Бойцы вступят в бой с видимыми врагами и продолжат маршрут."
+msgstr "Select a destination. Troops engage visible enemies along the way, then resume moving."
+
+msgid "Книга навыков"
+msgstr "Skill Book"
+
+msgid "Навыки"
+msgstr "Skills"
+
+msgid "Изучай способности и выбирай четыре навыка для панели."
+msgstr "Learn abilities and choose four for your action bar."
+
+msgid "Характеристики"
+msgstr "Stats"
+
+msgid "Распределить очки или купить улучшение за золото."
+msgstr "Spend stat points or buy upgrades with gold."
+
+msgid "Улучшить [4]"
+msgstr "Upgrade [4]"
+
+msgid "Ворота [8]"
+msgstr "Gate [8]"
+
+msgid "Исследования"
+msgstr "Research"
+
+msgid "Специализация"
+msgstr "Specialisation"
+
+msgid "Заказать инженеров"
+msgstr "Train engineers"
+
+msgid "Нанять воинов"
+msgstr "Train troops"
+
+msgid "Призвать героя"
+msgstr "Summon hero"
+
+msgid "Нанять волков"
+msgstr "Train wolves"
+
+msgid "Призвать гоблинов"
+msgstr "Summon goblins"
+
+msgid "Нанять лесорубов"
+msgstr "Hire lumberjacks"
+
+msgid "Открыть лавку"
+msgstr "Open shop"
+
+msgid "Свободное место · открыть книгу навыков"
+msgstr "Empty slot · open skill book"
+
+msgid "Строительство\nОткрывает каталог сооружений."
+msgstr "Construction\nOpen the building list."
+
+msgid "Ремонт\nВыбери повреждённое союзное сооружение."
+msgstr "Repair\nSelect a damaged allied structure."
+
+msgid "Снос\nВыбери своё сооружение для сноса."
+msgstr "Demolish\nSelect one of your structures to demolish."
+
+msgid "Сигнал\nУкажи точку на карте для союзников."
+msgstr "Ping\nMark a point on the map for your allies."
+
+msgid "Урон за удар"
+msgstr "Damage per hit"
+
+msgid "Скорость атаки"
+msgstr "Attack speed"
+
+msgid "Регенерация здоровья"
+msgstr "Health regeneration"
+
+msgid "Скорость передвижения"
+msgstr "Movement speed"
+
+msgid "Регенерация маны"
+msgstr "Mana regeneration"
+
+msgid "Время строительства"
+msgstr "Build time"
+
+msgid "Приказы и способности"
+msgstr "Orders and abilities"
+
+msgid "Приказы отряда"
+msgstr "Squad orders"
+
+msgid "Отряд"
+msgstr "Squad"
+
+msgid "%.2f кл/с"
+msgstr "%.2f tiles/s"
+
+msgid "%.1f за удар"
+msgstr "%.1f per hit"
+
+msgid "%.2f удара/с"
+msgstr "%.2f attacks/s"
+
+msgid "%.1f ХП/с"
+msgstr "%.1f HP/s"
+
+msgid "%.1f маны/с"
+msgstr "%.1f mana/s"
+
+msgid "%.1f с после подхода"
+msgstr "%.1f s after arrival"
+
+msgid "Гоблины через %d с"
+msgstr "Goblins in %d s"
+
+msgid "Гоблины одним отрядом идут к флажку на холме и атакуют сами. Перезарядка · %d с."
+msgstr "Goblins move as a single squad to the flag on the hill and attack automatically. Cooldown · %d s."
+
+msgid "Отменить текущую работу и очередь · %s\nРесурсы за все отменённые заказы вернутся."
+msgstr "Cancel the current job and clear the queue · %s\nAll cancelled orders are refunded."
+
+msgid "%s   [%s]\n%s\nМана: %d   ·   Перезарядка: %.1f с"
+msgstr "%s   [%s]\n%s\nMana: %d   ·   Cooldown: %.1f s"
+
+msgid "\nДальность: %s клеток"
+msgstr "\nRange: %s tiles"
+
+msgid "\nРадиус обзора · %d клеток"
+msgstr "\nVision radius · %d tiles"
+
+msgid "\nДлительность: %s с"
+msgstr "\nDuration: %s s"
+
+msgid "\nТребуется уровень %d. Изучение в меню «Навыки»."
+msgstr "\nRequires level %d. Learn it in the skill book."
+
+msgid "\nОсталось %.1f с"
+msgstr "\n%.1f s remaining"
+
+msgid "%.0f\nСнижает входящий физический урон на %.1f%%.\nИз 100 единиц физического урона проходит %.1f."
+msgstr "%.0f\nReduces incoming physical damage by %.1f%%.\nA hit for 100 physical damage deals %.1f."
+
+# view/hunter_trade.gd
+msgid "Шанс крита"
+msgstr "Critical chance"
+
+msgid "Т%d"
+msgstr "T%d"
+
+msgid "Артефакты"
+msgstr "Artefacts"
+
+msgid "Свободный слот"
+msgstr "Empty slot"
+
+msgid "\n%s — продать за %d зол. у любой лавки"
+msgstr "\n%s — sell for %d gold at any shop"
+
+msgid "\n%s — использовать"
+msgstr "\n%s — use"
+
+msgid "Артефакты   %d / %d"
+msgstr "Artefacts   %d / %d"
+
+msgid "Доступно · Т%d"
+msgstr "Unlocked · T%d"
+
+msgid "Нажми на предмет или перенеси его в сумку"
+msgstr "Click an item or drag it to your bag"
+
+msgid "Реликвии · два компонента и золото за ковку"
+msgstr "Relics · two components and a forging fee"
+
+msgid "Сумка заполнена"
+msgstr "Bag full"
+
+msgid "В сумке"
+msgstr "In bag"
+
+msgid "%d зол."
+msgstr "%d gold"
+
+msgid "Артефакт добавлен в сумку"
+msgstr "Artefact added to bag"
+
+msgid "Предмет использован"
+msgstr "Item used"
+
+msgid "Артефакт продан"
+msgstr "Artefact sold"
+
+msgid "Для продажи подойди к любой лавке тролля"
+msgstr "Move closer to any troll shop to sell"
+
+msgid "%s · Т%d"
+msgstr "%s · T%d"
+
+msgid "\nРасходник   ·   ЛКМ в сумке — использовать"
+msgstr "\nConsumable   ·   Left-click in your bag to use"
+
+msgid "в сумке"
+msgstr "in bag"
+
+msgid "нужен"
+msgstr "required"
+
+msgid "\n%s · Т%d · %s"
+msgstr "\n%s · T%d · %s"
+
+msgid "\nКовка · %d зол. Нажми на рецепт для сборки."
+msgstr "\nForging · %d gold. Click the recipe to craft."
+
+msgid "\nКачество %d"
+msgstr "\nQuality %d"
+
+msgid "\n+%s удара/с"
+msgstr "\n+%s attacks/s"
+
+msgid "\n+%s к броне"
+msgstr "\n+%s armour"
+
+msgid "\n+%.2f маны/с · постоянно, пока в сумке"
+msgstr "\n+%.2f mana/s while in your bag"
+
+msgid "\n−%d%% времени перезарядки"
+msgstr "\n−%d%% cooldown"
+
+msgid "\nКаждый третий удар по тем же воротам или стене\nдаёт +%d урона до брони, не чаще раза в %d с."
+msgstr "\nEvery third hit on the same gate or wall deals\n+%d damage before armour, at most once every %d s."
+
+msgid "\nСмена цели или пауза дольше %d с сбрасывает серию.\nДействует сильнейший молот. Бонус не критует."
+msgstr "\nSwitching targets or pausing for over %d s resets the chain.\nOnly the strongest maul applies. Its bonus cannot crit."
+
+msgid "\nПробивание до %d ед., максимум %d%% брони здания.\nУчитывается только наибольшее пробивание."
+msgstr "\nIgnores up to %d armour, capped at %d%% of building armour.\nOnly the highest penetration applies."
+
+msgid "\n+%d%% к шансу крита (×%.2f) по воротам и живым целям."
+msgstr "\n+%d%% crit chance (×%.2f) against gates and living targets."
+
+msgid "\nУдары тролля по воротам и стенам лечат на %d%%\nот снятых ХП, до %d ХП/с. Действует старший тир."
+msgstr "\nBasic attacks on gates and walls restore %d%% of HP dealt,\nup to %d HP/s. Only the highest tier applies."
+
+msgid "\n%d%% сопротивления магии"
+msgstr "\n%d%% magic resistance"
+
+msgid "\n%d%% сопротивления замедлению"
+msgstr "\n%d%% slow resistance"
+
+# view/lan_browser.gd
+msgid "Все серверы"
+msgstr "All servers"
+
+msgid "Есть места"
+msgstr "Open slots"
+
+msgid "Заполненные"
+msgstr "Full"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Игроки"
+msgstr "Players"
+
+msgid "Версия"
+msgstr "Version"
+
+msgid "Фильтр  •"
+msgstr "Filter  •"
+
+msgid "Фильтр"
+msgstr "Filter"
+
+msgid "Нет серверов по этому фильтру"
+msgstr "No servers match this filter"
+
+msgid "Нет открытых серверов"
+msgstr "No open servers"
+
+msgid "Поиск в локальной сети недоступен"
+msgstr "LAN discovery unavailable"
+
+msgid "Обновление списка…"
+msgstr "Refreshing…"
+
+msgid "Серверов в списке: %d"
+msgstr "Servers found: %d"
+
+msgid "Все места заняты"
+msgstr "All slots taken"
+
+# view/lan_browser.tscn
+msgid "Локальные серверы"
+msgstr "LAN Servers"
+
+msgid "Название сервера"
+msgstr "Server name"
+
+msgid "Моя версия"
+msgstr "My version"
+
+msgid "Обновить"
+msgstr "Refresh"
+
+msgid "Присоединиться"
+msgstr "Join"
+
+msgid "Войти по IP"
+msgstr "Join by IP"
+
+msgid "Создать сервер"
+msgstr "Create server"
+
+# view/match.tscn
+msgid "Нет выделения"
+msgstr "Nothing selected"
+
+msgid "Сумка"
+msgstr "Bag"
+
+msgid "Выбрать своего строителя и переместить к нему камеру"
+msgstr "Select your builder and centre the camera"
+
+msgid "В меню"
+msgstr "Menu"
+
+msgid "Меню"
+msgstr "Menu"
+
+msgid "Меню матча"
+msgstr "Match menu"
+
+msgid "Вернуться в игру"
+msgstr "Resume"
+
+msgid "В главное меню"
+msgstr "Main menu"
+
+# view/match_view.gd
+msgid "Вы"
+msgstr "You"
+
+msgid "Ждём загрузки карты у всех игроков…"
+msgstr "Waiting for all players to load the map…"
+
+msgid "Восстанавливаем соединение…"
+msgstr "Reconnecting…"
+
+msgid "Люди победили"
+msgstr "Humans win"
+
+msgid "Тролль победил"
+msgstr "Troll wins"
+
+msgid "%s\nВозврат в лобби через %d с"
+msgstr "%s\nReturning to lobby in %d s"
+
+msgid "Личная метка · укажи место"
+msgstr "Private ping · choose a location"
+
+msgid "Точка сбора назначена"
+msgstr "Rally point set"
+
+msgid "Точка добавлена в маршрут"
+msgstr "Waypoint added"
+
+msgid "Приказ отдан"
+msgstr "Order issued"
+
+msgid "Цель недоступна"
+msgstr "Target unavailable"
+
+msgid "%s · ур. %d\nУрон %.1f · Дальность %.1f кл.\nЗалп раз в %.2f с · Броня %.0f\nХП %.0f / %.0f"
+msgstr "%s · Lv. %d\nDamage %.1f · Range %.1f tiles\nInterval %.2f s · Armour %.0f\nHP %.0f / %.0f"
+
+msgid "\nЗамедление %.0f%% на %.1f с"
+msgstr "\nSlow %.0f%% for %.1f s"
+
+msgid "\nГорение %.1f ХП/с · %.1f с"
+msgstr "\nBurn %.1f HP/s · %.1f s"
+
+msgid "\nЯд %.1f ХП/с · %.1f с · снижает регенерацию"
+msgstr "\nPoison %.1f HP/s · %.1f s · reduces regeneration"
+
+msgid "\nСжигает %.1f маны за выстрел"
+msgstr "\nBurns %.1f mana per shot"
+
+msgid "Инженер идёт чинить"
+msgstr "Engineer en route to repair"
+
+msgid "Ремонт недоступен"
+msgstr "Cannot repair"
+
+msgid "Нет пути"
+msgstr "No path"
+
+msgid "К воротам нет подхода"
+msgstr "Cannot reach the gate"
+
+msgid "К дереву нет подхода"
+msgstr "Cannot reach the tree"
+
+msgid "Путь недоступен"
+msgstr "Route blocked"
+
+msgid "Гоблины следуют к флажку крепости"
+msgstr "Goblins are moving to the stronghold flag"
+
+msgid "%s — уволить лесоруба"
+msgstr "%s — dismiss lumberjack"
+
+msgid "%s — приказ отряду"
+msgstr "%s — order squad"
+
+msgid "Выбрать своего персонажа и навести камеру · %s"
+msgstr "Select and focus your character · %s"
+
+msgid "Меню матча · %s"
+msgstr "Match menu · %s"
+
+msgid "Свободная ячейка · %s"
+msgstr "Empty slot · %s"
+
+msgid "Наблюдатель · тебя могут призвать героем или Вожаком волков"
+msgstr "Spectator · you can be summoned as a Hero or Wolf Pack Leader"
+
+msgid "Ты Вожак волков · сражайся на стороне тролля"
+msgstr "You are the Wolf Pack Leader · fight alongside the troll"
+
+msgid "Герой людей вернулся в бой"
+msgstr "A human hero has rejoined the fight"
+
+msgid "Выйти из комнаты"
+msgstr "Leave room"
+
+msgid "Груз %d/%d · %s — уволить"
+msgstr "Load %d/%d · %s — dismiss"
+
+msgid "Урон %.0f · Скорость %.1f"
+msgstr "Damage %.0f · Speed %.1f"
+
+msgid "Макс. уровень"
+msgstr "Max level"
+
+msgid "Опыт %d / %d"
+msgstr "XP %d / %d"
+
+msgid "%s · Броня %d\nУрон %d · %.2f уд./с\nСкорость %.1f · +%.1f ХП/с"
+msgstr "%s · Armour %d\nDamage %d · %.2f hits/s\nSpeed %.1f · +%.1f HP/s"
+
+msgid "\n%s + %s — добавить точку (%d)"
+msgstr "\n%s + %s — add waypoint (%d)"
+
+msgid "%s — приказ бойцам"
+msgstr "%s — order troops"
+
+msgid " · %s — распустить"
+msgstr " · %s — disband"
+
+msgid "Отряд · %d"
+msgstr "Squad · %d"
+
+msgid "Ремонт +%d ХП за такт\n%s — приказ"
+msgstr "Repairs +%d HP per tick\n%s — issue order"
+
+msgid "\nВ очереди %d"
+msgstr "\nQueued %d"
+
+msgid "Без эффектов"
+msgstr "No effects"
+
+msgid "Древесина %d\n%s — добывать"
+msgstr "Wood %d\n%s — harvest"
+
+msgid "Уровень %d"
+msgstr "Level %d"
+
+msgid "\nПехота %d/%d"
+msgstr "\nInfantry %d/%d"
+
+msgid "\nВолки %d/%d"
+msgstr "\nWolves %d/%d"
+
+msgid "\nРазрушение крепости приносит людям победу"
+msgstr "\nHumans win if the stronghold falls"
+
+msgid "Лесорубы %d/%d"
+msgstr "Lumberjacks %d/%d"
+
+msgid "\nИнженеры %d/3 · доступен T%d"
+msgstr "\nEngineers %d/3 · T%d available"
+
+msgid " · %s — точка сбора"
+msgstr " · %s — rally point"
+
+msgid "   ·   След. уровень %s"
+msgstr "   ·   Next level %s"
+
+msgid "   ·   Ратуша %d ур."
+msgstr "   ·   Town Hall Lv. %d"
+
+msgid "Открыты"
+msgstr "Open"
+
+msgid "Закрыты"
+msgstr "Closed"
+
+msgid "   ·   Ремонт"
+msgstr "   ·   Repairing"
+
+msgid "\n%s · +%d золота/с"
+msgstr "\n%s · +%d gold/s"
+
+msgid "\nАртефакты до Т%d"
+msgstr "\nArtefacts up to T%d"
+
+msgid "\nДоход +%.1f/с"
+msgstr "\nIncome +%.1f/s"
+
+msgid "\nУрон %.1f · %.1f кл. · интервал %.2f с"
+msgstr "\nDamage %.1f · %.1f tiles · interval %.2f s"
+
+msgid "\nОбнаружение %.0f кл."
+msgstr "\nDetection %.0f tiles"
+
+msgid "Здания × %d"
+msgstr "Buildings × %d"
+
+msgid "Восстановление маны · %.2f/с"
+msgstr "Mana regeneration · %.2f/s"
+
+msgid "Ур. %d"
+msgstr "Lv. %d"
+
+msgid "Максимальный уровень"
+msgstr "Maximum level"
+
+msgid "Опыт · %d / %d"
+msgstr "XP · %d / %d"
+
+msgid "%s — снести сооружение"
+msgstr "%s — demolish structure"
+
+msgid "%s — поставить · %s — в очередь · %s — повернуть"
+msgstr "%s — place · %s — queue · %s — rotate"
+
+msgid "Стройка недоступна"
+msgstr "Cannot build"
+
+msgid "Улучшить × %d"
+msgstr "Upgrade × %d"
+
+msgid "Улучшить выбранные здания по порядку. Недоступные заказы будут пропущены."
+msgstr "Upgrade selected buildings in order. Unavailable upgrades will be skipped."
+
+msgid "Улучшить [%s]"
+msgstr "Upgrade [%s]"
+
+msgid "Выбери своё сооружение."
+msgstr "Select one of your buildings."
+
+msgid "ХП"
+msgstr "HP"
+
+msgid "брони"
+msgstr "armour"
+
+msgid "в секунду"
+msgstr "per second"
+
+msgid "+16% базового урона и +0,25 клетки к дальности"
+msgstr "+16% base damage and +0.25 tiles of range"
+
+msgid "+20% к базовой силе эффекта"
+msgstr "+20% base effect strength"
+
+msgid "+15% к базовой длительности"
+msgstr "+15% base duration"
+
+msgid "+1 клетка к радиусу обнаружения"
+msgstr "+1 tile to detection radius"
+
+msgid "Открывает артефакты Т%d во всех лавках"
+msgstr "Unlocks T%d artefacts in all shops"
+
+msgid "Открывает призыв гоблинов"
+msgstr "Unlocks goblin summons"
+
+msgid "Усиливает гоблинов"
+msgstr "Strengthens goblins"
+
+msgid "Новый облик: %s"
+msgstr "New appearance: %s"
+
+msgid "Базовый доход: %d → %d золота/с"
+msgstr "Base income: %d → %d gold/s"
+
+msgid "%s · улучшение [%s]\nЦена: %s   ·   %.1f с"
+msgstr "%s · upgrade [%s]\nCost: %s   ·   %.1f s"
+
+msgid "\nУлучшение закрепляет стрелковую ветку."
+msgstr "\nUpgrading locks in the arrow specialisation."
+
+msgid "Улучшить [%s] · %s"
+msgstr "Upgrade [%s] · %s"
+
+msgid "%d з."
+msgstr "%d g"
+
+msgid " · %d др."
+msgstr " · %d wood"
+
+msgid " · %d кр."
+msgstr " · %d cry."
+
+msgid "Отправлен заказ на доступные улучшения"
+msgstr "Available upgrades queued"
+
+msgid "Нет доступных улучшений"
+msgstr "No upgrades available"
+
+msgid "Заказ принят"
+msgstr "Order accepted"
+
+msgid "Заказ недоступен"
+msgstr "Order unavailable"
+
+msgid "Ворота открыты"
+msgstr "Gate opened"
+
+msgid "Ворота закрыты"
+msgstr "Gate closed"
+
+msgid "Лавка в очереди"
+msgstr "Shop visit queued"
+
+msgid "К лавке нет пути"
+msgstr "Cannot reach shop"
+
+msgid "%s по лавке, чтобы подойти"
+msgstr "%s on the shop to approach"
+
+msgid "Закрыть ворота"
+msgstr "Close gate"
+
+msgid "Открыть ворота"
+msgstr "Open gate"
+
+msgid "Выбери свои ворота."
+msgstr "Select your gate."
+
+msgid "Юнит в проходе"
+msgstr "Unit in the way"
+
+msgid "%s · %s по земле или миникарте"
+msgstr "%s · %s on the ground or minimap"
+
+msgid "В очереди"
+msgstr "Queued"
+
+msgid "Приказ принят"
+msgstr "Order accepted"
+
+msgid "Приказ недоступен"
+msgstr "Order unavailable"
+
+msgid "%s по союзному зданию"
+msgstr "%s on an allied building"
+
+msgid "Метка · %s по карте или миникарте"
+msgstr "Ping · %s on the map or minimap"
+
+msgid "%s · %s по цели"
+msgstr "%s · %s on target"
+
+msgid "Разведка · выбери точку на карте или миникарте"
+msgstr "Scout · choose a point on the map or minimap"
+
+msgid "Цель вне дальности или действие недоступно"
+msgstr "Target out of range or action unavailable"
+
+msgid "Метка видна только тебе"
+msgstr "Only you can see this ping"
+
+msgid "Метка недоступна"
+msgstr "Ping unavailable"
+
+msgid "Лагерь атакуют!"
+msgstr "Camp under attack!"
+
+msgid "Возврат на базу · %.1f с"
+msgstr "Returning to camp · %.1f s"
+
+msgid "До охоты · %d с"
+msgstr "Hunt begins in %d s"
+
+msgid "Ждём загрузки у всех игроков…"
+msgstr "Waiting for all players to load…"
+
+msgid "Охота начнётся через %d с"
+msgstr "The hunt begins in %d s"
+
+msgid "Холод"
+msgstr "Chilled"
+
+msgid "Оглушение"
+msgstr "Stunned"
+
+msgid "Яд"
+msgstr "Poisoned"
+
+msgid "Горение"
+msgstr "Burning"
+
+msgid "Скрыт"
+msgstr "Hidden"
+
+msgid "Регенерация"
+msgstr "Regeneration"
+
+msgid "Несокрушимость"
+msgstr "Unbreakable"
+
+msgid "Щит"
+msgstr "Shield"
+
+msgid "Ускорение"
+msgstr "Haste"
+
+msgid "Настой"
+msgstr "Draught"
+
+msgid "Рывок"
+msgstr "Dash"
+
+msgid "Чутьё"
+msgstr "Instinct"
+
+msgid "Ослаблен"
+msgstr "Weakened"
+
+msgid "Набор ремонта"
+msgstr "Repair Kit"
+
+msgid "Обновление"
+msgstr "Renewal"
+
+msgid "Гоблины выдвинулись к флажку"
+msgstr "Goblins are moving to the flag"
+
+msgid "Нужен свободный выход из крепости"
+msgstr "Clear an exit from the stronghold"
+
+msgid "Очередь очищена"
+msgstr "Queue cleared"
+
+msgid " др."
+msgstr " wood"
+
+msgid " кр."
+msgstr " cry."
+
+msgid "Карта по итогам голосования · %s"
+msgstr "Map chosen by vote · %s"
+
+msgid "Приказ отклонён"
+msgstr "Order rejected"
+
+# view/menu.gd
+msgid "Версия %s"
+msgstr "Version %s"
+
+msgid "Создание сервера"
+msgstr "Create server"
+
+msgid "Мультиплеер"
+msgstr "Multiplayer"
+
+msgid "IP-адрес хозяина"
+msgstr "Host IP address"
+
+msgid "Введите IP-адрес хозяина и игровой порт."
+msgstr "Enter the host's IP address and game port."
+
+msgid "Лобби Trollbound"
+msgstr "Trollbound Lobby"
+
+msgid "Не удалось открыть сервер на этом порту"
+msgstr "Could not host a game on this port"
+
+msgid "Введи пароль комнаты"
+msgstr "Enter the room password"
+
+msgid "Укажи имя для игры или оставь поле пустым."
+msgstr "Enter a player name or leave this blank."
+
+msgid "Сетевое лобби"
+msgstr "Network lobby"
+
+msgid "Не удалось подключиться. Проверьте адрес и порт."
+msgstr "Connection failed. Check the address and port."
+
+# view/menu.tscn
+msgid "Соло-режим"
+msgstr "Solo Mode"
+
+msgid "Локальная игра"
+msgstr "LAN Game"
+
+msgid "Выход"
+msgstr "Quit"
+
+msgid "Имя игрока"
+msgstr "Player name"
+
+msgid "Название лобби"
+msgstr "Lobby name"
+
+msgid "Название своей игры в списке серверов"
+msgstr "Your game's name in the server list"
+
+msgid "Пароль комнаты (необязательно)"
+msgstr "Room password (optional)"
+
+msgid "Список серверов"
+msgstr "Server list"
+
+msgid "IP хозяина"
+msgstr "Host IP"
+
+msgid "Порт"
+msgstr "Port"
+
+msgid "Создать LAN"
+msgstr "Host LAN game"
+
+msgid "Роль и карту выбирают перед началом матча."
+msgstr "Select a role and vote for a map before the match."
+
+# view/player_settings.gd
+msgid "Выбери клавишу или кнопку мыши"
+msgstr "Choose a key or mouse button"
+
+msgid "Для этого действия нужна удерживаемая клавиша или кнопка"
+msgstr "This action needs a key or button you can hold down"
+
+msgid "%s уже используется — %s. Выбери другую кнопку."
+msgstr "%s is already bound to %s. Choose another key."
+
+# view/resource_bar.gd
+msgid "Золото"
+msgstr "Gold"
+
+msgid "Древесина"
+msgstr "Wood"
+
+msgid "Кристаллы"
+msgstr "Crystals"
+
+msgid "Лечение в лагере"
+msgstr "Camp healing"
+
+msgid "+%s/с"
+msgstr "+%s/s"
+
+# view/scene_details.gd
+msgid "Лагерь тролля"
+msgstr "Troll Camp"
+
+# view/session_setup.gd
+msgid "Чат лобби"
+msgstr "Lobby chat"
+
+msgid "Выбор роли"
+msgstr "Choose a role"
+
+msgid "Цвет строителя"
+msgstr "Builder colour"
+
+msgid "Автоматически"
+msgstr "Automatic"
+
+msgid "При совпадении один игрок получит свободный цвет."
+msgstr "If two players pick the same colour, one gets a free colour."
+
+msgid "Тестовый режим"
+msgstr "Test mode"
+
+msgid "Обе стороны начнут с полным запасом ресурсов."
+msgstr "Both sides start with maximum resources."
+
+msgid "Выбор карты"
+msgstr "Choose a map"
+
+msgid "Голоса"
+msgstr "Votes"
+
+msgid "%s  ·  %d×%d  ·  Холмов %d"
+msgstr "%s  ·  %d×%d  ·  Hills: %d"
+
+msgid "Локальная игра   ·   UDP %d"
+msgstr "LAN Game   ·   UDP %d"
+
+msgid "Подтвердить голос"
+msgstr "Confirm vote"
+
+msgid "Начать матч"
+msgstr "Start match"
+
+msgid "Покинуть лобби"
+msgstr "Leave lobby"
+
+msgid "Выбери роль и проголосуй за карту"
+msgstr "Choose your role and vote for a map"
+
+msgid "Игроки   %d / 7"
+msgstr "Players   %d / 7"
+
+msgid "  ·  Вы"
+msgstr "  ·  You"
+
+msgid "  ·  Хозяин"
+msgstr "  ·  Host"
+
+msgid "Готов"
+msgstr "Ready"
+
+msgid "Выбирает"
+msgstr "Choosing"
+
+msgid "Готовы %d из %d  ·  Старт через 5 с после голосования"
+msgstr "Ready %d of %d  ·  Starts 5 s after voting ends"
+
+msgid "Ждём подключения ещё хотя бы одного игрока"
+msgstr "Waiting for at least one more player"
+
+msgid "Голос принят"
+msgstr "Vote confirmed"
+
+# view/settings_panel.gd
+msgid "Игра и звук"
+msgstr "Game & Audio"
+
+msgid "Звук"
+msgstr "Audio"
+
+msgid "Общая громкость"
+msgstr "Master volume"
+
+msgid "Музыка"
+msgstr "Music"
+
+msgid "Интерфейс"
+msgstr "Interface"
+
+msgid "Бой и способности"
+msgstr "Combat and abilities"
+
+msgid "Голоса персонажей"
+msgstr "Character voices"
+
+msgid "Окружение"
+msgstr "Ambience"
+
+msgid "Камера и экран"
+msgstr "Camera and display"
+
+msgid "Скорость камеры"
+msgstr "Camera speed"
+
+msgid "Прокрутка у краёв"
+msgstr "Edge scrolling"
+
+msgid "Клавиши движения камеры"
+msgstr "Keyboard camera controls"
+
+msgid "Инверсия приближения"
+msgstr "Invert zoom"
+
+msgid "Полный экран"
+msgstr "Fullscreen"
+
+msgid "Клавиши и мышь"
+msgstr "Key Bindings"
+
+msgid "Графика"
+msgstr "Graphics"
+
+msgid "Качество графики"
+msgstr "Graphics quality"
+
+msgid "Низкое"
+msgstr "Low"
+
+msgid "Среднее"
+msgstr "Medium"
+
+msgid "Высокое"
+msgstr "High"
+
+msgid "Тени"
+msgstr "Shadows"
+
+msgid "Выключены"
+msgstr "Off"
+
+msgid "Средние"
+msgstr "Medium"
+
+msgid "Высокие"
+msgstr "High"
+
+msgid "Показывать FPS"
+msgstr "Show FPS"
+
+msgid "Показывать пинг в матче"
+msgstr "Show ping in match"
+
+msgid "На низком качестве снижается разрешение 3D и раньше упрощаются дальние модели. Чёткость интерфейса сохраняется."
+msgstr "Low quality reduces 3D resolution and simplifies distant models sooner. The interface stays sharp."
+
+msgid "Чат"
+msgstr "Chat"
+
+msgid "Чат в матче"
+msgstr "In-game chat"
+
+msgid "Ширина окна"
+msgstr "Window width"
+
+msgid "Высота окна"
+msgstr "Window height"
+
+msgid "Размер текста"
+msgstr "Text size"
+
+msgid "[Команда]  Дозорный    Нужна помощь!"
+msgstr "[Team]  Watchman    Need help!"
+
+msgid "Enter открывает чат команды. Канал можно сменить в окне чата."
+msgstr "Press Enter to open team chat. Switch channels in the chat window."
+
+msgid "ПКМ — снять назначение"
+msgstr "Right-click to unbind"
+
+msgid "Сбросить"
+msgstr "Reset"
+
+msgid "Готово"
+msgstr "Done"
+
+msgid "Выбери действие и нажми новую клавишу или кнопку мыши."
+msgstr "Choose an action and press a new key or mouse button."
+
+msgid "Не удалось сохранить настройки."
+msgstr "Could not save settings."
+
+msgid "Назначение отменено."
+msgstr "Binding cancelled."
+
+msgid "Назначено: %s"
+msgstr "Bound to %s"
+
+msgid "Новая клавиша для «%s»"
+msgstr "New key for “%s”"
+
+msgid "Восстановлено управление по умолчанию."
+msgstr "Default controls restored."
+
+msgid "Нажми…"
+msgstr "Press a key…"
+
+msgid "Занятые кнопки\n"
+msgstr "Keys in use\n"
+
+# view/summon_panel.gd
+msgid "Принять"
+msgstr "Accept"
+
+msgid "Отказаться"
+msgstr "Decline"
+
+msgid "Сражайся на стороне тролля.\nПолучай опыт и усиливай Вожака."
+msgstr "Fight for the troll.\nGain experience and strengthen the Pack Leader."
+
+msgid "Сражайся на стороне людей.\nКомандуй войсками вместе с призвавшим."
+msgstr "Fight for the humans.\nShare control of troops with your summoner."
+
+msgid "Тролль · игрок 2"
+msgstr "Troll · player 2"
+
+msgid "%s зовёт тебя · %d с"
+msgstr "%s is summoning you · %d s"
+
+# view/tactics_panel.gd
+msgid "Специализация башни"
+msgstr "Tower specialisation"
+
+msgid "Наём лесорубов"
+msgstr "Hire lumberjacks"
+
+msgid "Наём пехоты"
+msgstr "Train infantry"
+
+msgid "Наём волков"
+msgstr "Train wolves"
+
+msgid "Призыв героя"
+msgstr "Summon a hero"
+
+msgid "Сила атаки"
+msgstr "Attack power"
+
+msgid "Максимум ХП"
+msgstr "Max HP"
+
+msgid "Максимум маны"
+msgstr "Max mana"
+
+msgid "Темп атаки"
+msgstr "Attack rate"
+
+msgid "Регенерация ХП"
+msgstr "HP regeneration"
+
+msgid "Скорость движения"
+msgstr "Move speed"
+
+msgid "Магическая сила"
+msgstr "Magic power"
+
+msgid "Сопротивление магии"
+msgstr "Magic resistance"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Пассивные навыки · не занимают места"
+msgstr "Passive skills · no slots required"
+
+msgid "Убрать"
+msgstr "Remove"
+
+msgid "Выбрать"
+msgstr "Equip"
+
+msgid "Убрать из ячейки %d. Ранг и перезарядка сохранятся."
+msgstr "Remove from slot %d. Rank and cooldown are preserved."
+
+msgid "Панель заполнена. Сначала убери один из выбранных навыков."
+msgstr "Action bar full. Remove a skill first."
+
+msgid "Добавить в первую свободную ячейку. Применять можно после изучения."
+msgstr "Add to the first free slot. Learn the ability to use it."
+
+msgid "Нужен погибший игрок-союзник"
+msgstr "Requires a fallen ally"
+
+msgid "Навыки · %d/%d · %d очк."
+msgstr "Skills · %d/%d · %d pts"
+
+msgid "%s · %d очк."
+msgstr "%s · %d pts"
+
+msgid " · %d очк."
+msgstr " · %d pts"
+
+msgid "За золото"
+msgstr "Use gold"
+
+msgid "За очки"
+msgstr "Use points"
+
+msgid "Нужна ратуша Т%d"
+msgstr "Requires T%d Town Hall"
+
+msgid "\nТребуется ратуша уровня %d."
+msgstr "\nRequires a level %d Town Hall."
+
+msgid "%s\n%s\nЦена: %s   ·   %d×%d клетки\nСтроительство: %.1f с после подхода%s"
+msgstr "%s\n%s\nCost: %s   ·   %d×%d tiles\nBuild time: %.1f s after arrival%s"
+
+msgid " · %d зол."
+msgstr " · %d gold"
+
+msgid "Постоянное усиление · %d зол."
+msgstr "Permanent bonus · %d gold"
+
+msgid "Постоянное усиление · 1 очко уровня"
+msgstr "Permanent bonus · 1 stat point"
+
+msgid "\nБроня снижает входящий физический урон."
+msgstr "\nArmour reduces incoming physical damage."
+
+msgid "%s\nБазовые параметры · %.1f урона, %.1f кл., %.2f с между выстрелами."
+msgstr "%s\nBase stats · %.1f damage, %.1f tiles, %.2f s between shots."
+
+msgid "%d ХП · %d урона · %d брони\nПогибший игрок сможет принять призыв и управлять Вожаком. Опыт за урон, очки за уровни. При отказе золото вернётся."
+msgstr "%d HP · %d damage · %d armour\nA fallen player can accept and control the Pack Leader. Dealing damage grants XP and levels grant stat points. Declining refunds your gold."
+
+msgid "Вожак волков · игрок %s"
+msgstr "Wolf Pack Leader · player %s"
+
+msgid "%s · Т%s"
+msgstr "%s · T%s"
+
+msgid "%d ХП · %d урона за удар · %.1f кл./с"
+msgstr "%d HP · %d damage per hit · %.1f tiles/s"
+
+msgid "\n%d брони · %.2f с между ударами"
+msgstr "\n%d armour · %.2f s between hits"
+
+msgid "\nАтакует ближайших врагов. %s + %s по земле — добавить точку маршрута."
+msgstr "\nAttacks nearby enemies. %s + %s on the ground to add a waypoint."
+
+msgid "Игрок сможет принять призыв и вернуться героем. Вы вместе управляете солдатами и инженерами. При отказе ресурсы вернутся."
+msgstr "The player can return as a hero. You share control of soldiers and engineers. If they decline, your resources are refunded."
+
+msgid "Игрок %s"
+msgstr "Player %s"
+
+msgid "Груз до %d древесины · рубит %d ед./с.\nСдаёт древесину на ближайшую доступную лесопилку игрока."
+msgstr "Carries up to %d wood · chops %d units/s.\nDelivers wood to your nearest accessible sawmill."
+
+msgid "%s · %d др. за рейс"
+msgstr "%s · %d wood per trip"
+
+msgid "%d ХП · Ремонт +%d ХП за такт.\nПКМ по повреждённому зданию — чинить. Delete — распустить выбранного."
+msgstr "%d HP · Repairs +%d HP per tick.\nRight-click a damaged building to repair it. Press Delete to dismiss the selected engineer."
+
+msgid "з."
+msgstr "g"
+
+msgid "др."
+msgstr "wood"
+
+msgid "кр."
+msgstr "cry."
+
+msgid "Максимальный ранг"
+msgstr "Maximum rank"
+
+msgid "Следующий ранг стоит 1 очко навыков"
+msgstr "Next rank costs 1 skill point"
+
+msgid "%s · Пассивный навык\n%s\n\n%s\n%s"
+msgstr "%s · Passive skill\n%s\n\n%s\n%s"
+
+msgid "+ %s\nРанг %d / 3"
+msgstr "+ %s\nRank %d / 3"
+
+msgid "Изучить"
+msgstr "Learn"
+
+msgid "Улучшить"
+msgstr "Upgrade"
+
+msgid "Максимум"
+msgstr "Max"
+
+msgid "Нужен ур. %d"
+msgstr "Requires Lv. %d"
+
+msgid "%s\nРанг %d / 3"
+msgstr "%s\nRank %d / 3"
+
+msgid "%d маны   ·   %.1f с"
+msgstr "%d mana   ·   %.1f s"
+
+msgid "   ·   Ур. %d"
+msgstr "   ·   Lv. %d"
+
+msgid "Готово через %.1f с"
+msgstr "Ready in %.1f s"
+
+msgid "\nДальность %s клеток"
+msgstr "\nRange %s tiles"
+
+msgid "\nДлительность %s с"
+msgstr "\nDuration %s s"
+
+# view/team_panel.gd
+msgid "Участники матча"
+msgstr "Match players"
+
+msgid "Закрыть  ·  Tab"
+msgstr "Close  ·  Tab"
+
+msgid "Передать"
+msgstr "Send"
+
+msgid "Союзник сможет командовать твоими солдатами и инженерами. Увольнение доступно только владельцу."
+msgstr "Your ally can command your soldiers and engineers. Only you can dismiss them."
+
+msgid "Нужна помощь!"
+msgstr "Need help!"
+
+msgid "Тролль здесь!"
+msgstr "Troll here!"
+
+msgid "Атакуем лагерь!"
+msgstr "Attack the camp!"
+
+msgid "Выбери союзника для передачи ресурсов или управления войсками."
+msgstr "Select an ally to send resources or share unit control."
+
+msgid "%s  ·  метка команды         Alt + %s  ·  личная метка"
+msgstr "%s  ·  team ping         Alt + %s  ·  private ping"
+
+msgid "Вожак"
+msgstr "Pack Leader"
+
+msgid "Наблюдатель"
+msgstr "Spectator"
+
+msgid "Герой"
+msgstr "Hero"
+
+msgid "  ·  доступ"
+msgstr "  ·  shared"
+
+msgid "Нет связи"
+msgstr "Disconnected"
+
+msgid "Отозвать доступ"
+msgstr "Revoke control"
+
+msgid "Дать контроль"
+msgstr "Share control"
+
+msgid "Командные сообщения видны только своей стороне."
+msgstr "Only your team can see team messages."
+
+msgid "Недостаточно ресурсов"
+msgstr "Not enough resources"
+
+msgid "Передача"
+msgstr "Transfer"
+
+# view/settings_panel.gd
+msgid "Язык"
+msgstr "Language"
+
+msgid "Язык интерфейса"
+msgstr "Interface language"
+
+msgid "Речь персонажей остаётся на русском языке."
+msgstr "Character voices are in Russian."
+
+msgid "\n+%s к силе атаки"
+msgstr "\n+%s attack power"
+
+msgid "\n+%s к максимуму ХП"
+msgstr "\n+%s max HP"
+
+msgid "\n+%s ХП/с"
+msgstr "\n+%s HP/s"
+
+msgid "\n+%s к скорости"
+msgstr "\n+%s movement speed"
+
+msgid "Хозяин исключил вас из лобби"
+msgstr "The host removed you from the lobby"
+
+msgid "К последнему событию"
+msgstr "Go to the last event"
+
+msgid "Дерево технологий"
+msgstr "Technology Tree"
+
+msgid "Ваши ворота разрушены!"
+msgstr "Your gate has been destroyed!"
+
+msgid "Союзник погиб!"
+msgstr "An ally has fallen!"
+
+msgid "Исследование завершено!"
+msgstr "Research complete!"
+
+msgid "Тролль достиг 10-го уровня!"
+msgstr "The Troll has reached level 10!"
+
+msgid "Показать на карте"
+msgstr "Show on map"
+
+msgid "%s · показать на карте"
+msgstr "%s · show on map"
+
+msgid "Местоположение скрыто туманом войны"
+msgstr "Location hidden by fog of war"
+
+msgid "Технологии"
+msgstr "Technology"
+
+msgid "Правила матча"
+msgstr "Match rules"
+
+msgid "Мест в лобби"
+msgstr "Player limit"
+
+msgid "До начала охоты"
+msgstr "Time before the hunt"
+
+msgid "Стартовые ресурсы людей"
+msgstr "Starting resources for each Human"
+
+msgid "Стартовые ресурсы тролля"
+msgstr "Troll starting resources"
+
+msgid "По умолчанию"
+msgstr "Defaults"
+
+msgid "Исключить игрока?"
+msgstr "Remove player?"
+
+msgid "Исключить"
+msgstr "Remove"
+
+msgid "Игрок «%s» будет отключён от лобби."
+msgstr "“%s” will be disconnected from the lobby."
+
+msgid "Применить"
+msgstr "Apply"
+
+msgid "Изменение правил сбросит голоса всех игроков."
+msgstr "Changing the rules resets all votes."
+
+msgid "По карте"
+msgstr "Map default"
+
+msgid "%d с"
+msgstr "%d s"
+
+msgid "В лобби уже больше игроков. Увеличьте число мест."
+msgstr "Too many players in the lobby. Increase the player limit."
+
+msgid "До охоты: %s    ·    Люди: %d золота, %d дерева, %d кристаллов    ·    Тролль: %d золота"
+msgstr "Hunt delay: %s    ·    Humans: %d gold, %d wood, %d crystals    ·    Troll: %d gold"
+
+msgid "Игроки   %d / %d"
+msgstr "Players   %d / %d"
+
+msgid "Исключить из лобби · %s"
+msgstr "Remove from lobby · %s"
+
+msgid "Правила изменились. Подтвердите голос заново."
+msgstr "Rules changed. Please confirm your vote again."
+
+msgid "Изучено рангов: %d. Каждый следующий стоит вдвое дороже."
+msgstr "Ranks studied: %d. Each new rank costs twice as much."
+
+msgid "Приносит %d дерева за рейс."
+msgstr "Delivers %d wood per trip."
+
+msgid "Ремонтирует союзные сооружения. Сила ремонта: %d."
+msgstr "Repairs allied structures. Repair power: %d."
+
+msgid "%d ХП · %d урона · %d брони"
+msgstr "%d HP · %d damage · %d armour"
+
+msgid "Строитель"
+msgstr "Builder"
+
+msgid "Начните с ратуши и ворот. Улучшайте ворота, чтобы развивать поселение."
+msgstr "Start with a Town Hall and a gate. Upgrade your gate to grow your settlement."
+
+msgid "Артефакты Т%d"
+msgstr "T%d artefacts"
+
+msgid "Открывает Т%d во всех лавках тролля."
+msgstr "Unlocks T%d in every Troll shop."
+
+msgid "Отряд идёт к флажку крепости. Перезарядка: %d с."
+msgstr "The squad moves to the Stronghold rally flag. Cooldown: %d s."
+
+msgid "Требуется согласие погибшего игрока."
+msgstr "Requires a fallen player's consent."
+
+msgid "Поселение"
+msgstr "Settlement"
+
+msgid "Войска"
+msgstr "Units"
+
+msgid "Башни"
+msgstr "Towers"
+
+msgid "● Освоено"
+msgstr "● Acquired"
+
+msgid "● Открыто"
+msgstr "● Unlocked"
+
+msgid "● Нужны улучшения"
+msgstr "● Prerequisites missing"
+
+msgid "Нажми на требование, чтобы увидеть, как его выполнить."
+msgstr "Select a prerequisite to see how to unlock it."
+
+msgid "Требования"
+msgstr "Prerequisites"
+
+msgid "Освоено"
+msgstr "Acquired"
+
+msgid "Открыто"
+msgstr "Unlocked"
+
+msgid "Нужны улучшения"
+msgstr "Prerequisites missing"
+
+msgid "Сражение"
+msgstr "Combat"
+
+msgid "Осада"
+msgstr "Siege"
+
+msgid "Экономика"
+msgstr "Economy"
+
+msgid "Развитие"
+msgstr "Development"
+
+msgid "Графики"
+msgstr "Charts"
+
+msgid "Получено"
+msgstr "Taken"
+
+msgid "Убийства"
+msgstr "Kills"
+
+msgid "Смерти"
+msgstr "Deaths"
+
+msgid "Убито войск"
+msgstr "Units killed"
+
+msgid "Потери"
+msgstr "Units lost"
+
+msgid "Урон башен"
+msgstr "Tower damage"
+
+msgid "По зданиям"
+msgstr "Buildings"
+
+msgid "По воротам"
+msgstr "Gates"
+
+msgid "Проломы"
+msgstr "Breaches"
+
+msgid "Снесено"
+msgstr "Destroyed"
+
+msgid "Потеряно"
+msgstr "Lost"
+
+msgid "Ремонт"
+msgstr "Repairs"
+
+msgid "Постройки"
+msgstr "Built"
+
+msgid "Улучшения"
+msgstr "Upgrades"
+
+msgid "Наука"
+msgstr "Research"
+
+msgid "Найм"
+msgstr "Recruits"
+
+msgid "Призывы"
+msgstr "Summons"
+
+msgid "Весь нанесённый урон, включая войска, башни и осаду."
+msgstr "All damage dealt, including troops, towers and siege damage."
+
+msgid "Урон, полученный игроком, его войсками и зданиями."
+msgstr "Damage taken by the player, their troops and buildings."
+
+msgid "Побеждённые игроки, включая героев и вожаков."
+msgstr "Players defeated, including heroes and wolf leaders."
+
+msgid "Гибель персонажа, в том числе после призыва."
+msgstr "Character deaths, including deaths after being summoned."
+
+msgid "Убито вражеских бойцов и рабочих."
+msgstr "Enemy fighters and workers killed."
+
+msgid "Бойцы и рабочие, убитые противником."
+msgstr "Fighters and workers killed by an enemy."
+
+msgid "Урон всем зданиям противника, включая ворота и лагерь."
+msgstr "Damage to all enemy buildings, including gates and the camp."
+
+msgid "Урон только воротам. Повторный урон после ремонта учитывается."
+msgstr "Damage to gates only. Includes repeated damage after repairs."
+
+msgid "Уничтожено вражеских ворот."
+msgstr "Enemy gates destroyed."
+
+msgid "Уничтожено вражеских зданий, включая ворота."
+msgstr "Enemy buildings destroyed, including gates."
+
+msgid "Свои здания, уничтоженные врагом."
+msgstr "Your buildings destroyed by enemies."
+
+msgid "Восстановлено здоровья зданий, включая работу инженеров."
+msgstr "Building HP restored, including repairs by engineers."
+
+msgid "Заработано за матч без стартового запаса, переводов, продаж и возвратов."
+msgstr "Gold earned during the match. Excludes starting funds, transfers, sales and refunds."
+
+msgid "Добыто строителем и доставлено лесорубами."
+msgstr "Wood gathered by the builder and delivered by lumberjacks."
+
+msgid "Кристаллы, добытые за матч."
+msgstr "Crystals mined during the match."
+
+msgid "Часть заработанного золота, полученная троллем за нанесённый урон."
+msgstr "Gold the troll earned by dealing damage. Included in total gold."
+
+msgid "Завершённые постройки."
+msgstr "Completed buildings."
+
+msgid "Завершённые улучшения и специализации зданий."
+msgstr "Completed building upgrades and specializations."
+
+msgid "Завершённые исследования всех уровней."
+msgstr "Completed research across all tiers."
+
+msgid "Нанято рабочих, инженеров, солдат и волков."
+msgstr "Workers, engineers, soldiers and wolves recruited."
+
+msgid "Принятые приглашения героям и вожакам."
+msgstr "Invitations accepted by heroes and wolf leaders."
+
+msgid "Успешные применения активных навыков."
+msgstr "Successful uses of active abilities."
+
+msgid "Соло"
+msgstr "Solo"
+
+msgid "Сетевая игра"
+msgstr "Multiplayer"
+
+msgid "Возврат в лобби через %d с"
+msgstr "Returning to the lobby in %d s"
+
+msgid "История матчей"
+msgstr "Match history"
+
+msgid "Здесь появятся результаты завершённых матчей."
+msgstr "Your completed matches will appear here."
+
+msgid "Моя статистика"
+msgstr "My stats"
+
+msgid "Урон воротам"
+msgstr "Gate damage"
+
+msgid "Восстановлено HP"
+msgstr "HP restored"
+
+msgid "Заработано золота"
+msgstr "Gold earned"
+
+msgid "Игрок"
+msgstr "Player"
+
+msgid "Матч слишком короткий для графика."
+msgstr "Match too short for a chart."
+
+msgid "К таблице"
+msgstr "Back to table"
+
+msgid "Урон от башен, включая горение и яд."
+msgstr "Damage from towers, including fire and poison."
+
+msgid "Выбери игрока для подробностей или столбец для сортировки."
+msgstr "Select a player for details or a column to sort."
+
+msgid "Наведи на график, чтобы сравнить показатели в этот момент."
+msgstr "Hover over the chart to compare stats at a specific time."
+
+msgid "Урон и ремонт учитывают только фактическое изменение HP."
+msgstr "Damage and repairs count actual HP changes only."
+
+msgid "До конца матча доступна только личная статистика."
+msgstr "Only your own stats are available until the match ends."
+
+msgid "Не удалось сохранить результат в историю."
+msgstr "Could not save this match to history."
+
+msgid "Золото/мин"
+msgstr "Gold/min"
+
+msgid "Золото от лагеря"
+msgstr "Gold from camp"
+
+msgid "Макс. уровень ворот"
+msgstr "Highest gate tier"
+
+msgid "Макс. уровень ратуши"
+msgstr "Highest town hall tier"
+
+msgid "Уровень тролля"
+msgstr "Troll level"
+
+msgid "Средний доход за минуту с начала матча, включая подготовку."
+msgstr "Average income per minute since match start, including preparation."
+
+msgid "Пассивный доход от улучшений лагеря тролля."
+msgstr "Passive income from troll camp upgrades."
+
+msgid "Самый высокий уровень ворот за матч, включая разрушенные."
+msgstr "Highest gate tier reached, including destroyed gates."
+
+msgid "Лучший уровень главного здания за матч, включая разрушенные."
+msgstr "Highest main building tier reached, including destroyed buildings."
+
+msgid "Уровень тролля с учётом полученного опыта."
+msgstr "Troll level based on experience gained."
+
+msgid "Макс. уровень лагеря"
+msgstr "Highest camp tier"
+
+msgid "Латы мастера"
+msgstr "Master’s Plate"
+
+msgid "Изумруд"
+msgstr "Emerald"
+
+msgid "Сапфир"
+msgstr "Sapphire"
+
+msgid "Слива"
+msgstr "Plum"
+
+msgid "Алый"
+msgstr "Scarlet"
+
+msgid "Небелёный лён"
+msgstr "Natural linen"
+
+msgid "Белый шёлк"
+msgstr "White silk"
+
+msgid "Табачный"
+msgstr "Tobacco"
+
+msgid "Графит"
+msgstr "Graphite"
+
+msgid "Серо-синий"
+msgstr "Slate blue"
+
+msgid "Винный"
+msgstr "Wine"
+
+msgid "Орех"
+msgstr "Walnut"
+
+msgid "Тёмный шоколад"
+msgstr "Dark chocolate"
+
+msgid "Рыжая кожа"
+msgstr "Russet"
+
+msgid "Вороной"
+msgstr "Raven black"
+
+msgid "Красное дерево"
+msgstr "Mahogany"
+
+msgid "Дымчатый"
+msgstr "Smoke"
+
+msgid "Латунь"
+msgstr "Brass"
+
+msgid "Серебро"
+msgstr "Silver"
+
+msgid "Медь"
+msgstr "Copper"
+
+msgid "Воронёная сталь"
+msgstr "Blued steel"
+
+msgid "Светлое золото"
+msgstr "Pale gold"
+
+msgid "Королевский синий"
+msgstr "Royal blue"
+
+msgid "Хвойный"
+msgstr "Pine"
+
+msgid "Аметист"
+msgstr "Amethyst"
+
+msgid "В цвет ткани"
+msgstr "Match fabric"
+
+msgid "Рукава"
+msgstr "Sleeves"
+
+msgid "Ремни и сапоги"
+msgstr "Straps and boots"
+
+msgid "Отделка"
+msgstr "Trim"
+
+msgid "Внешность"
+msgstr "Appearance"
+
+msgid "Комплект"
+msgstr "Outfit set"
+
+msgid "Сохранить цвета"
+msgstr "Keep colours"
+
+msgid "Сменить только крой и наплечники"
+msgstr "Change only the cut and pauldrons"
+
+msgid "Длина и крой"
+msgstr "Length and cut"
+
+msgid "Цвет игрока зависит от выбора в лобби. В примерочной он нефритовый."
+msgstr "Player colour follows your lobby selection. The preview uses jade."
+
+msgid "Перетащи для поворота, крути колесо для приближения"
+msgstr "Drag to rotate. Scroll to zoom."
+
+msgid "Стойка"
+msgstr "Idle"
+
+msgid "Бег"
+msgstr "Run"
+
+msgid "\nБонус к третьему удару не действует."
+msgstr "\nThird-hit bonus inactive."
+
+msgid "\nПробивание брони не действует."
+msgstr "\nArmour penetration inactive."
+
+msgid "\nВампиризм от ворот и стен не действует."
+msgstr "\nLifesteal from gates and walls inactive."
+
+msgid "\n«%s» · Т%d даёт %s вместо %s."
+msgstr "\n%s · T%d grants %s instead of %s."
+
+msgid "\nОстальные бонусы действуют."
+msgstr "\nOther bonuses remain active."

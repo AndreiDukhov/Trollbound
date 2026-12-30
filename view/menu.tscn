@@ -146,25 +146,22 @@ theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 text = "Локальная игра"
 
-[node name="Participants" type="HBoxContainer" parent="Center/Panel/Margin/Content"]
+[node name="Nickname" type="LineEdit" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
-
-[node name="Label" type="Label" parent="Center/Panel/Margin/Content/Participants"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Участники с ботами"
-
-[node name="Count" type="SpinBox" parent="Center/Panel/Margin/Content/Participants"]
-layout_mode = 2
-min_value = 3.0
-max_value = 7.0
-value = 3.0
+max_length = 16
+placeholder_text = "Имя игрока"
 
 [node name="LobbyName" type="LineEdit" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
 max_length = 38
 placeholder_text = "Название лобби"
 tooltip_text = "Название своей игры в списке серверов"
+
+[node name="Password" type="LineEdit" parent="Center/Panel/Margin/Content"]
+layout_mode = 2
+max_length = 40
+secret = true
+placeholder_text = "Пароль комнаты (необязательно)"
 
 [node name="Browse" type="Button" parent="Center/Panel/Margin/Content"]
 layout_mode = 2
@@ -203,16 +200,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Войти по IP"
 
-[node name="Begin" type="Button" parent="Center/Panel/Margin/Content/NetworkActions"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Начать сессию"
-disabled = true
-
-[node name="Leave" type="Button" parent="Center/Panel/Margin/Content/NetworkActions"]
-layout_mode = 2
-text = "Выйти"
-disabled = true
 
 [node name="NetworkStatus" type="Label" parent="Center/Panel/Margin/Content"]
 layout_mode = 2

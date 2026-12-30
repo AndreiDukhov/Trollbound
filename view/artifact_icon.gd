@@ -25,6 +25,7 @@ const CELLS := {
 	"compass": 14, "swiftcharm": 14, "tempest_compass": 14, "rift_compass": 14,
 	"health_potion": 15, "tonic": 15,
 	"mana_potion": 16, "clarity": 16,
+	"mana_shard": 13, "mana_stone": 13, "mana_star": 13,
 	"home_scroll": 17, "blood_contract": 17,
 	"runner_belt": 18, "storm_belt": 18,
 	"shaman_mask": 19,
@@ -37,10 +38,12 @@ const CELLS := {
 
 var item := ""
 var tier := 1
+var has_inactive_effect := false
 
 
-func configure(key: String, _tint: Color, rank: int = 1) -> void:
+func configure(key: String, _tint: Color, rank: int = 1, inactive: bool = false) -> void:
 	item = key
+	has_inactive_effect = inactive
 	tier = clampi(rank, 1, TIER_COLORS.size())
 	if CELLS.has(item):
 		var row := int(CELLS[item]) / 5
@@ -57,14 +60,18 @@ func configure(key: String, _tint: Color, rank: int = 1) -> void:
 	queue_redraw()
 
 
+static func atlas_region(key: String) -> Rect2:
+	var cell := int(CELLS[key])
+	var row := floori(cell / 5.0)
+	var tex := ATLAS.get_size()
+	return Rect2((cell % 5) * tex.x / 5.0, tex.y * ROWS[row],
+		tex.x / 5.0, tex.y * (ROWS[row + 1] - ROWS[row]))
+
+
 func _draw() -> void:
 	if not CELLS.has(item):
 		return
-	var cell := int(CELLS[item])
-	var row := floori(cell / 5.0)
-	var tex := ATLAS.get_size()
-	var uv := Rect2((cell % 5) * tex.x / 5.0, tex.y * ROWS[row],
-		tex.x / 5.0, tex.y * (ROWS[row + 1] - ROWS[row]))
+	var uv := atlas_region(item)
 	var side := minf(size.x, size.y)
 	var frame := Rect2((size - Vector2.ONE * side) * 0.5, Vector2.ONE * side).grow(-2.0)
 	draw_texture_rect_region(ATLAS, frame, uv.grow(-1.5))
@@ -73,3 +80,13 @@ func _draw() -> void:
 		var pos := frame.position + Vector2(4 + pip * 4, frame.size.y - 4)
 		draw_circle(pos, 2.2, Color("#221b1d"))
 		draw_circle(pos, 1.4, TIER_COLORS[tier - 1])
+	if has_inactive_effect:
+		# Keep the tier pips and rarity frame visible, even in the compact HUD.
+		var center := frame.get_center()
+		var arm := frame.size.x * 0.32
+		var width := maxf(2.0, frame.size.x * 0.076)
+		for outline in [true, false]:
+			var ink := Color("#240508ed") if outline else Color("#ff342b")
+			for slope in [-1, 1]:
+				var offset := Vector2(arm, slope * arm)
+				draw_line(center - offset, center + offset, ink, width * (1.72 if outline else 1.0), true)

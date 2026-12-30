@@ -38,6 +38,13 @@ func _ready() -> void:
 func refresh(state: MatchState, player: int) -> void:
 	var troll := player == 2
 	counters.gold.text = str(state.gold[player])
+	var gold_hint := tr("Золото")
+	if troll:
+		gold_hint += tr("\nЗа 100 урона тролля — %d зол. (Грабёж +%d%%)\nЗа 100 урона отрядов — %d зол.") % [
+			roundi(state.hunter_gold_per_damage() * 100.0), roundi(state.hero.passive("plunder") * 100.0),
+			roundi(state.hunter_gold_per_damage(false) * 100.0)
+		]
+	counters.gold.get_parent().tooltip_text = gold_hint
 	for key: String in ["wood", "crystals"]:
 		counters[key].get_parent().visible = not troll
 	if not troll:
@@ -46,7 +53,7 @@ func refresh(state: MatchState, player: int) -> void:
 	var rate := state.passive_income(player, "gold")
 	income.visible = rate > 0.0
 	if income.visible:
-		income.text = "+%s/с" % String.num(rate, 1).trim_suffix(".0")
+		income.text = tr("+%s/с") % String.num(rate, 1).trim_suffix(".0")
 	var last := state.hunter_last_damage_gold_tick
 	hit.visible = troll and last >= 0 and state.tick - last <= state.ticks_per_second * 1.4
 	if hit.visible:

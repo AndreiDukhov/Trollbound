@@ -34,12 +34,12 @@ func _ready() -> void:
 	_apply_style()
 
 
-func render(key: String, tint: Color, label: String, hint: String, locked: bool, rank: int = 1) -> void:
-	if key != item or tint != accent or label != caption.text or tier != rank:
+func render(key: String, tint: Color, label: String, hint: String, locked: bool, rank: int = 1, inactive: bool = false) -> void:
+	if key != item or tint != accent or label != caption.text or tier != rank or inactive != icon_view.has_inactive_effect:
 		tier = rank
 		item = key
 		accent = tint
-		icon_view.configure(item, accent, tier)
+		icon_view.configure(item, accent, tier, inactive)
 		icon_view.offset_bottom = -17 if not label.is_empty() else 0
 		caption.text = label
 		_apply_style()
@@ -81,7 +81,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	var preview := ArtifactIcon.new()
 	preview.custom_minimum_size = Vector2(50, 50)
 	preview.size = Vector2(50, 50)
-	preview.configure(item, accent, tier)
+	preview.configure(item, accent, tier, icon_view.has_inactive_effect)
 	set_drag_preview(preview)
 	drag_started.emit()
 	if slot < 0:

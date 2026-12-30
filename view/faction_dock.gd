@@ -8,13 +8,17 @@ const SELECTION := Vector2(414,204)
 const FRAME_BASELINES := [530.0,544.0]
 const GOLD := Color("#f4d18c")
 const HUMAN_COMMANDS := {"hasten":6, "hide":14, "escape":7, "teleport":3, "shield":2, "emergency":5}
-const TROLL_COMMANDS := {"strike":3, "berserk":4, "shadow":5, "quake":7}
 
 var game
 var frame := TextureRect.new()
+var bag_heading := Label.new()
 var rail := Control.new()
 var rail_buttons: Array[Button] = []
 var badge := Label.new()
+var group_buttons := {}
+var leader_panel := PanelContainer.new()
+var leader_title := Label.new()
+var leader_stats := {}
 var faction := -1
 var viewport_size := Vector2.ZERO
 var zoom := 1.0
@@ -33,6 +37,14 @@ func configure(match_view) -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(frame)
 	hud.move_child(frame,hud.get_node("Dock").get_index())
+	# The supplied artwork has the Russian bag title painted into the frame.
+	# Preserve it for ru and use a fitted plaque for other languages.
+	bag_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bag_heading.text = "Сумка"
+	_lettering(bag_heading, 32)
+	frame.add_child(bag_heading)
+	game.preferences.language_changed.connect(_refresh_bag_heading)
+	_refresh_bag_heading()
 	rail.name = "MapCommands"
 	hud.add_child(rail)
 	hud.move_child(rail,hud.get_node("HunterBlackout").get_index())
@@ -117,8 +129,6 @@ func configure(match_view) -> void:
 		var menu_theme := HumanMenu.theme()
 		game.tactics.theme = menu_theme
 		game.hunter_hud.theme = menu_theme
-		hud.get_node("Result").add_theme_stylebox_override("panel", HumanMenu.plate("panel"))
-		HumanMenu.button(hud.get_node("Result/Content/Menu"))
 		var menu := hud.get_node("MatchMenu/Center/Card") as PanelContainer
 		menu.add_theme_stylebox_override("panel", HumanMenu.plate("panel"))
 		HumanMenu.button(hud.get_node("MenuButton"))
@@ -139,7 +149,86 @@ func configure(match_view) -> void:
 	rail_buttons[2].pressed.connect(game._clear_selected_queue)
 	var focus: Button = hud.get_node("FocusElf")
 	focus.get_node("Portrait").hide()
+	for kind: String in ["engineer", "infantry"]:
+		var button := Button.new()
+		button.name = "SelectEngineers" if kind == "engineer" else "SelectSoldiers"
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.pressed.connect(game._select_company.bind(kind))
+		hud.add_child(button)
+		hud.move_child(button, focus.get_index())
+		group_buttons[kind] = button
+		_portrait_button(button, 0, kind + "_2")
+		var count := Label.new()
+		count.name = "Count"
+		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(count)
+		count.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		count.offset_right = -8
+		count.offset_bottom = -4
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		count.add_theme_font_size_override("font_size", 25)
+		count.add_theme_color_override("font_outline_color", Color.BLACK)
+		count.add_theme_constant_override("outline_size", 6)
+	_configure_leader(hud)
 	# First refresh fits the dock after inactive command grids have been hidden.
+
+
+func _configure_leader(hud: CanvasLayer) -> void:
+	leader_panel.hide()
+	hud.add_child(leader_panel)
+	hud.move_child(leader_panel, hud.get_node("HunterBlackout").get_index())
+	leader_panel.add_theme_stylebox_override("panel", HumanMenu.plate("panel"))
+	var column := VBoxContainer.new()
+	leader_panel.add_child(column)
+	column.add_child(leader_title)
+	_lettering(leader_title, 22)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	column.add_child(grid)
+	var icons := {"power":"power", "health":"health", "armor":"armor", "attack_speed":"tempo", "regeneration":"regen", "move_speed":"move"}
+	for stat: String in icons:
+		var button := Button.new()
+		button.icon = Art.STAT_ICONS[icons[stat]]
+		button.expand_icon = true
+		button.custom_minimum_size = Vector2(76, 62)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 20)
+		button.add_theme_constant_override("icon_max_width", 34)
+		button.focus_mode = Control.FOCUS_NONE
+		HumanMenu.button(button)
+		button.pressed.connect(game._improve_leader.bind(stat))
+		grid.add_child(button)
+		leader_stats[stat] = button
+
+
+func _refresh_groups() -> void:
+	for kind: String in group_buttons:
+		var button: Button = group_buttons[kind]
+		button.visible = faction == 0 and not game.spectator and game.simulation.winner.is_empty()
+		if button.visible:
+			var count: int = game._company_members(kind).size()
+			button.disabled = count == 0
+			button.get_node("Count").text = str(count)
+			button.tooltip_text = (tr("Выбрать всех инженеров") if kind == "engineer" else tr("Выбрать всех солдат")) + " · %d" % count
+	leader_panel.visible = game.leader_id != 0 and game.simulation.winner.is_empty()
+	if not leader_panel.visible:
+		return
+	var member: Dictionary = game.simulation.warband.fighters[game.leader_id]
+	var growth = member["progress"]
+	badge.text = str(growth.level)
+	leader_title.text = tr("Развитие · %d очк.") % growth.stat_points
+	var names := {"power":tr("Урон"), "health":tr("Здоровье"), "armor":tr("Броня"), "attack_speed":tr("Ударов в секунду"), "regeneration":tr("Здоровья в секунду"), "move_speed":tr("Скорость")}
+	for stat: String in leader_stats:
+		var button: Button = leader_stats[stat]
+		button.disabled = growth.stat_points == 0
+		button.text = "+%d" % growth.stats.get(stat, 0)
+		button.tooltip_text = tr("%s · +%s за очко") % [names[stat], growth.rules["stats"][stat]]
+
+
+func _refresh_bag_heading() -> void:
+	bag_heading.visible = game.preferences.values.language != "ru"
 
 
 func _lettering(label: Label, pixels: int) -> void:
@@ -208,7 +297,7 @@ func _inside_card(control: Control, rect: Rect2) -> void:
 
 func fit() -> void:
 	var visible_size: Vector2 = game.get_viewport().get_visible_rect().size
-	var role := int(game.active_player == 2)
+	var role := int(game.hunter_side())
 	if role == faction and viewport_size == visible_size:
 		return
 	faction = role
@@ -218,11 +307,23 @@ func fit() -> void:
 	origin = Vector2((visible_size.x - 2172.0*zoom)*0.5,visible_size.y-FRAME_BASELINES[role]*zoom)
 	_on_screen(frame,Rect2(0,38,2172,608))
 	frame.texture = Art.FRAMES[role]
+	var inset := StyleBoxFlat.new()
+	inset.set_corner_radius_all(10)
+	inset.bg_color = Color("#241207" if troll else "#0e0d0c")
+	bag_heading.add_theme_stylebox_override("normal", inset)
+	_local(bag_heading, Rect2(1358, 201 if troll else 194, 164, 42))
 	_on_screen(game.get_node("HUD/Dock"),Rect2(0,207,2172,FRAME_BASELINES[role]-207.0))
 	_on_screen(game.minimap,Rect2(63,219 if troll else 209,254 if troll else 264,277 if troll else 289))
 	var focus: Button = game.get_node("HUD/FocusElf")
 	_on_screen(focus,Rect2(16,16,92,92))
-	_skin_button(focus,9)
+	if game.leader_id != 0:
+		_portrait_button(focus, 1, "wolf")
+	else:
+		focus.icon = null
+		_skin_button(focus,9)
+	_on_screen(group_buttons["engineer"], Rect2(16,-84,92,92))
+	_on_screen(group_buttons["infantry"], Rect2(16,-184,92,92))
+	_on_screen(leader_panel, Rect2(1296,226,288,255))
 	_on_screen(game.selection_card,Rect2(SELECTION,Vector2(755,309)))
 	_local(game.selection_card.get_node("Row/Details"),Rect2(0,0,755,309))
 	_inside_card(game.portrait,Rect2(424,218,244,279))
@@ -271,6 +372,15 @@ func fit() -> void:
 	queue_layout = -1
 
 
+func _portrait_button(button: Button, role: int, key: String) -> void:
+	Art.slot_button(button, role)
+	button.icon = RtsIcon.roster_image(key)
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", 76)
+	button.add_theme_color_override("icon_disabled_color", Color("#aa9d89"))
+
+
 func _skin_button(button: Button, tile_index: int, artwork: Texture2D = null) -> void:
 	var image := artwork if artwork != null else Art.tile(faction,tile_index)
 	button.add_theme_stylebox_override("normal",Art.frame(image))
@@ -282,9 +392,15 @@ func _skin_button(button: Button, tile_index: int, artwork: Texture2D = null) ->
 func _skin_actions(troll: bool) -> void:
 	var hud = game.hunter_hud
 	var cells: Dictionary = hud.abilities if troll else hud.elf_abilities
-	var glyphs := TROLL_COMMANDS if troll else HUMAN_COMMANDS
 	for key: String in cells:
-		_paint_cell(cells[key],glyphs[key])
+		if troll:
+			_paint_cell(cells[key], Art.TROLL_SKILLS[key])
+			cells[key]["icon"].artwork = Art.troll_skill(key)
+		else:
+			_paint_cell(cells[key], HUMAN_COMMANDS[key])
+	if troll:
+		for empty: Button in hud.empty_slots:
+			Art.slot_button(empty, faction)
 	for key: String in hud.champion_abilities:
 		_paint_cell(hud.champion_abilities[key],{"stun":6,"gate_shield":2,"teleport":3}[key])
 	for key: String in hud.combat_cells:
@@ -314,6 +430,11 @@ func _paint_cell(cell: Dictionary, tile_index: int) -> void:
 	var icon: Control = cell["icon"]
 	Art.slot_button(button,faction)
 	icon.artwork = Art.tile(faction,tile_index) if tile_index >= 0 else null
+	if tile_index < 0:
+		icon.offset_left = 6
+		icon.offset_top = 6
+		icon.offset_right = -6
+		icon.offset_bottom = -6
 
 
 func refresh() -> void:
@@ -333,8 +454,9 @@ func refresh() -> void:
 		_inside_card(game.hunter_hud.stats_grid,Rect2(690,stat_y if player else 264,454,53 if player else 38))
 	game.selection_stats.tooltip_text = game.selection_stats.text
 	var progress: ProgressBar = game.vitals.get_node("XP")
-	badge.text = game.vitals.get_node("Level").text.trim_prefix("Ур. ") if player else ""
+	badge.text = game.vitals.get_node("Level").text.trim_prefix(tr("Ур. ")) if player else ""
 	badge.tooltip_text = progress.tooltip_text if player and game.selected_player == 2 else ""
+	_refresh_groups()
 	if building:
 		var cell: Vector2i = game.selected_building.get_meta("anchor")
 		badge.text = str(game.simulation.building_at(cell).get("level",1))

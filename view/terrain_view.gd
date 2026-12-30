@@ -15,7 +15,10 @@ const UNKNOWN := Color(0.035, 0.052, 0.075, 0.86)
 const MEMORY := Color(0.035, 0.052, 0.075, 0.49)
 var _vertices: Dictionary = {}
 var _fine_cells: Dictionary = {}
-var _cover_material: ShaderMaterial
+var _cover_materials: Array[ShaderMaterial]
+var _cleared_plots: Dictionary = {}
+var _plots: Image
+var _plot_texture: ImageTexture
 var _biome: String
 var _map_material: ShaderMaterial
 const BIOMES := ["woodland", "moor", "alpine"]
@@ -55,7 +58,11 @@ func configure(map_terrain: Terrain, size: int, outpost: Vector2, biome: String 
 	_map_material.set_shader_parameter("hunter_fog", hunter_fog_texture)
 	_vertices.clear()
 	_fine_cells.clear()
-	_cover_material = GroundCover.populate(self, terrain, size, outpost, biome, trails, _map_material, hunter_fog_texture)
+	_cover_materials = GroundCover.populate(self, terrain, size, outpost, biome, trails, _map_material, hunter_fog_texture)
+	_plots = Image.create_empty(size, size, false, Image.FORMAT_R8)
+	_plot_texture = ImageTexture.create_from_image(_plots)
+	for material in _cover_materials:
+		material.set_shader_parameter("building_plots", _plot_texture)
 	_add_map_surroundings(size)
 
 
@@ -214,9 +221,20 @@ func _outside_point(plane: Vector2, size: int) -> Vector3:
 	return Vector3(plane.x, terrain.elevation(plane) - 0.08 + rise, plane.y)
 
 
+func clear_under_buildings(plots: Dictionary) -> void:
+	if plots == _cleared_plots:
+		return
+	_cleared_plots = plots
+	_plots.fill(Color.BLACK)
+	for area: Rect2i in plots:
+		_plots.fill_rect(area, Color.WHITE)
+	_plot_texture.update(_plots)
+
+
 func update_fog(enabled: bool, sight: HunterSight) -> void:
 	_map_material.set_shader_parameter("hunter_fog_enabled", enabled)
-	_cover_material.set_shader_parameter("hunter_fog_enabled", enabled)
+	for material in _cover_materials:
+		material.set_shader_parameter("hunter_fog_enabled", enabled)
 	if not enabled or sight.revision == _fog_revision:
 		return
 	if sight.revision == _fog_revision + 1:

@@ -104,15 +104,15 @@ func refresh(state: MatchState, owner: int, cell: Vector2i) -> void:
 			var faster_ticks := maxi(0, int(haste.get("until", 0)) - state.tick - 1)
 			var speed := maxf(1.0, float(haste.get("power", 1.0)))
 			var ticks := minf(remaining / speed, faster_ticks) + maxf(0.0, remaining - faster_ticks * speed)
-			status = "Осталось %.1f с" % (ceilf(ticks) / state.ticks_per_second)
+			status = tr("Осталось %.1f с") % (ceilf(ticks) / state.ticks_per_second)
 		else:
-			status = "Выход занят"
+			status = tr("Выход занят")
 	else:
 		progress.value = 0.0
 		status = state.waiting_order_reason(cell)
 		if status.is_empty():
-			status = "Ожидает начала"
-	var text := "Очередь · %s" % status
+			status = tr("Ожидает начала")
+	var text := tr("Очередь · %s") % status
 	if caption.text != text:
 		caption.text = text
 	caption.tooltip_text = "%s\n%s" % [head, status]
@@ -124,24 +124,26 @@ func _presentation(content: Dictionary, job: Dictionary) -> Array:
 	match job["job"]:
 		"upgrade":
 			var kind: String = job["building"]
-			return ["%s · уровень %d" % [content["buildings"][kind]["name"], job["level"]], kind, str(job["level"])]
+			return [tr("%s · уровень %d") % [tr(content["buildings"][kind]["name"]), job["level"]], kind, str(job["level"])]
 		"research":
-			return [content["research"][key]["name"], "study:" + key, ""]
+			return [tr(content["research"][key]["name"]), "study:" + key, ""]
 		"specialize":
-			return ["Специализация · %s" % content["buildings"][key]["name"], key, ""]
+			return [tr("Специализация · %s") % tr(content["buildings"][key]["name"]), key, ""]
 		"hire_engineer":
-			return [content["engineers"]["tiers"][key]["name"], RtsIcon.crew_portrait("engineer", int(key)), key]
+			return [tr(content["engineers"]["tiers"][key]["name"]), RtsIcon.crew_portrait("engineer", int(key)), key]
 		"hire_woodcutter":
-			return [content["forestry"]["tiers"][key]["name"], RtsIcon.crew_portrait("woodcutter", int(key)), key]
+			return [tr(content["forestry"]["tiers"][key]["name"]), RtsIcon.crew_portrait("woodcutter", int(key)), key]
 		"hire_infantry":
-			return [content["military"]["infantry"]["tiers"][key]["name"], RtsIcon.crew_portrait("infantry", int(key)), key]
+			return [tr(content["military"]["infantry"]["tiers"][key]["name"]), RtsIcon.crew_portrait("infantry", int(key)), key]
 		"hire_wolf":
-			return [content["military"]["wolves"]["name"], "wolf", ""]
+			return [tr(content["military"]["wolves"]["name"]), "wolf", ""]
 		"hire_champion":
-			return [content["units"]["champion"]["name"], "champion", ""]
+			return [tr("Герой · игрок ") + key, "champion", ""]
+		"hire_leader":
+			return [tr("Вожак волков · игрок ") + key, "wolf", ""]
 		"elf_purchase":
 			var item: Dictionary = content["elf_supplies"][key]
-			return [item["name"], "supply:" + key, ""]
+			return [tr(item["name"]), "supply:" + key, ""]
 	return ["", "", ""]
 
 

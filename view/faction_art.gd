@@ -16,6 +16,17 @@ const STAT_ICONS := {
 	"regen": preload("res://view/hud_art/stats/health.png"),
 }
 static var _tiles: Dictionary = {}
+const TROLL_SKILLS := {"strike":3, "berserk":4, "shadow":5, "quake":7, "scout":-1, "recall":-1}
+
+
+static func troll_skill(key: String) -> AtlasTexture:
+	const Relic := preload("res://view/artifact_icon.gd")
+	if TROLL_SKILLS[key] >= 0:
+		return tile(1, TROLL_SKILLS[key])
+	var icon := AtlasTexture.new()
+	icon.atlas = Relic.ATLAS
+	icon.region = Relic.atlas_region("compass" if key == "scout" else "home_scroll").grow(-2)
+	return icon
 
 
 static func tile(role: int, index: int) -> AtlasTexture:

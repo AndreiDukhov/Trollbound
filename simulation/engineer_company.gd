@@ -88,7 +88,7 @@ func _seek_target(state, id: int, engineer: Dictionary) -> void:
 	var unit: Unit = engineer["unit"]
 	var nearby: Array[Dictionary] = []
 	var origin := Rect2i(unit.anchor - Vector2i(9, 9), Vector2i(19, 19))
-	for cell: Vector2i in state.buildings:
+	for cell: Vector2i in state.structures:
 		if not origin.has_point(cell) or not _damaged(state, cell):
 			continue
 		var kind: String = state.buildings[cell]["kind"]

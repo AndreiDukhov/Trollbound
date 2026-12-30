@@ -14,7 +14,7 @@ func update(terrain: Terrain, position: Vector2, size: int, radius: float, allie
 	var changed := _update_source(HUNTER, terrain, position, size, radius)
 	for id: int in allies:
 		var source: Dictionary = allies[id]
-		changed = _update_source(id, terrain, source["position"], size, source["radius"]) or changed
+		changed = _update_source(id, terrain, source["position"], size, source["radius"], source.get("overhead", false)) or changed
 	for id: int in _sources.keys():
 		if id != HUNTER and not allies.has(id):
 			_sources.erase(id)
@@ -50,7 +50,7 @@ func sees(point: Vector2) -> bool:
 	return false
 
 
-func _update_source(id: int, terrain: Terrain, position: Vector2, size: int, radius: float) -> bool:
+func _update_source(id: int, terrain: Terrain, position: Vector2, size: int, radius: float, overhead := false) -> bool:
 	var source: Dictionary = _sources.get(id, {})
 	if position == source.get("position") and radius == source.get("radius"):
 		return false
@@ -66,6 +66,10 @@ func _update_source(id: int, terrain: Terrain, position: Vector2, size: int, rad
 	for y: int in range(bounds.position.y, bounds.end.y):
 		for x: int in range(bounds.position.x, bounds.end.x):
 			var cell := Vector2i(x, y)
+			if overhead:
+				if position.distance_squared_to(Vector2(cell) + Vector2(0.5, 0.5)) <= radius * radius:
+					visible[cell] = true
+				continue
 			if origin.distance_squared_to(cell) > radius * radius:
 				continue
 			var region := int(terrain.ramp_cells.get(cell, -1)) * 2

@@ -18,6 +18,7 @@ var simulation: MatchState
 var elf_colors: Dictionary
 var camera: RtsCamera
 var player: int = 1
+var controlled_wolf := 0
 var dragging: bool = false
 var confirm_point: Callable
 var relief: ImageTexture
@@ -62,8 +63,9 @@ func _bake_relief() -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
-func refresh(active_player: int) -> void:
+func refresh(active_player: int, leader_id := 0) -> void:
 	player = active_player
+	controlled_wolf = leader_id
 	queue_redraw()
 
 
@@ -100,9 +102,10 @@ func _draw() -> void:
 		var lumberjack: RefCounted = worker["unit"]
 		if (player == 2 and simulation.hunter_can_see(lumberjack.position)) or worker["owner"] == player:
 			draw_circle(_pixel(lumberjack.position), 1.5, Color("#d4aa71"))
-	for member: Dictionary in simulation.engineers.crew.values():
+	for id: int in simulation.engineers.crew:
+		var member: Dictionary = simulation.engineers.crew[id]
 		var engineer: RefCounted = member["unit"]
-		if (player == 2 and simulation.hunter_can_see(engineer.position)) or member["owner"] == player:
+		if (player == 2 and simulation.hunter_can_see(engineer.position)) or simulation.warband.can_control(simulation, player, id):
 			draw_circle(_pixel(engineer.position), 1.7, Color("#d4d4bc"))
 	for member: Dictionary in simulation.warband.fighters.values():
 		var fighter: RefCounted = member["unit"]
@@ -120,6 +123,11 @@ func _draw() -> void:
 		var point := _pixel(unit.position)
 		draw_circle(point, 4.0 if id == player else 3.2, Color("#122126"), true, -1.0, true)
 		draw_circle(point, 2.7 if id == player else 2.0, TROLL if id == 2 else PlayerColors.color(elf_colors.get(id, "")), true, -1.0, true)
+	if player == 2 and simulation.warband.fighters.has(controlled_wolf):
+		var wolf: RefCounted = simulation.warband.fighters[controlled_wolf]["unit"]
+		draw_arc(_pixel(wolf.position), 4.0, 0, TAU, 20, Color.WHITE, 1.4, true)
+	if player == 2 and simulation.scout_until > simulation.tick:
+		draw_arc(_pixel(simulation.scout_point), area.size.x * simulation.scout_radius() / simulation.size, 0, TAU, 32, Color("#6fe7ff"), 1.4, true)
 	_draw_camera()
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.010)
 	for alert: Dictionary in simulation.alerts.values():

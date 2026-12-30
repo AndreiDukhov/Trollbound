@@ -7,10 +7,14 @@ const GameBindings := preload("res://view/game_bindings.gd")
 
 var preferences: Node
 var fields: Dictionary = {}
+var readouts: Dictionary = {}
+var chat_sample: Label
 var binding_buttons: Dictionary = {}
 var binding_notice: Label
 var occupied_keys: Label
 var capturing: String = ""
+var language := OptionButton.new()
+var binding_labels := {}
 
 
 func _ready() -> void:
@@ -38,11 +42,25 @@ func _ready() -> void:
 	var general := VBoxContainer.new()
 	tabs.add_child(general)
 	tabs.set_tab_title(0, "Игра и звук")
+	var language_row := HBoxContainer.new()
+	general.add_child(language_row)
+	_label(language_row, "Язык интерфейса", 16).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	language.name = "Language"
+	language.custom_minimum_size.x = 195
+	language.tooltip_text = "Речь персонажей остаётся на русском языке."
+	for code: String in preferences.LANGUAGES:
+		language.add_item(preferences.LANGUAGES[code])
+	language.item_selected.connect(func(index: int) -> void:
+		preferences.set_language(preferences.LANGUAGES.keys()[index]))
+	language_row.add_child(language)
+	preferences.language_changed.connect(_refresh)
 	_label(general, "Звук", 17)
 	_slider(general, "Общая громкость", "master", 0.0, 1.0)
+	_slider(general, "Музыка", "music", 0.0, 1.0)
 	_slider(general, "Интерфейс", "interface", 0.0, 1.0)
 	_slider(general, "Бой и способности", "combat", 0.0, 1.0)
 	_slider(general, "Голоса персонажей", "voice", 0.0, 1.0)
+	_slider(general, "Окружение", "ambience", 0.0, 1.0)
 	_label(general, "Камера и экран", 17)
 	_slider(general, "Скорость камеры", "camera_speed", 0.4, 2.0)
 	_toggle(general, "Прокрутка у краёв", "edge_scroll")
@@ -53,6 +71,30 @@ func _ready() -> void:
 	var controls := VBoxContainer.new()
 	tabs.add_child(controls)
 	tabs.set_tab_title(1, "Клавиши и мышь")
+	var video := VBoxContainer.new()
+	video.add_theme_constant_override("separation", 13)
+	tabs.add_child(video)
+	tabs.set_tab_title(2, "Графика")
+	_quality(video, "Качество графики", "quality", ["Низкое", "Среднее", "Высокое"])
+	_quality(video, "Тени", "shadows", ["Выключены", "Средние", "Высокие"])
+	_toggle(video, "Показывать FPS", "show_fps")
+	_toggle(video, "Показывать пинг в матче", "show_ping")
+	var note := _label(video, "На низком качестве снижается разрешение 3D и раньше упрощаются дальние модели. Чёткость интерфейса сохраняется.", 14)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var chat := VBoxContainer.new()
+	chat.add_theme_constant_override("separation", 14)
+	tabs.add_child(chat)
+	tabs.set_tab_title(3, "Чат")
+	_label(chat, "Чат в матче", 18)
+	_chat_slider(chat, "Ширина окна", "chat_width", 32, 70)
+	_chat_slider(chat, "Высота окна", "chat_height", 20, 45)
+	_chat_slider(chat, "Размер текста", "chat_font", 12, 22)
+	chat_sample = _label(chat, "[Команда]  Дозорный    Нужна помощь!", 15)
+	chat_sample.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chat_sample.add_theme_constant_override("outline_size", 5)
+	chat_sample.add_theme_color_override("font_outline_color", Color.BLACK)
+	chat_sample.add_theme_color_override("font_color", Color("#91ddff"))
+	_label(chat, "Enter открывает чат команды. Канал можно сменить в окне чата.", 13).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	binding_notice = _label(controls, "", 13)
 	binding_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	occupied_keys = _label(controls, "", 13)
@@ -76,6 +118,7 @@ func _ready() -> void:
 		var row := HBoxContainer.new()
 		list.add_child(row)
 		var caption := _label(row, definition[0], 14)
+		binding_labels[id] = caption
 		caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var button := Button.new()
 		button.focus_mode = Control.FOCUS_NONE
@@ -131,7 +174,7 @@ func _input(event: InputEvent) -> void:
 			reason = preferences.bind_action(id, event)
 			if reason.is_empty():
 				capturing = ""
-		binding_notice.text = "Назначено: %s" % preferences.binding_label(id) if reason.is_empty() else reason
+		binding_notice.text = tr("Назначено: %s") % preferences.binding_label(id) if reason.is_empty() else reason
 		_refresh()
 		get_viewport().set_input_as_handled()
 	elif preferences.binding_pressed("cancel", event):
@@ -141,7 +184,7 @@ func _input(event: InputEvent) -> void:
 
 func _capture_binding(id: String) -> void:
 	capturing = id
-	binding_notice.text = "Новая клавиша для «%s»" % preferences.binding_definitions[id][0]
+	binding_notice.text = tr("Новая клавиша для «%s»") % tr(preferences.binding_definitions[id][0])
 	_refresh()
 
 
@@ -160,13 +203,19 @@ func _reset() -> void:
 
 
 func _refresh() -> void:
+	language.select(preferences.LANGUAGES.keys().find(preferences.values.language))
 	_refresh_occupied_keys()
 	for id: String in binding_buttons:
+		binding_labels[id].text = preferences.binding_definitions[id][0]
 		binding_buttons[id].text = "Нажми…" if capturing == id else preferences.binding_label(id)
 	for key: String in fields:
 		var field: Control = fields[key]
-		if field is Range:
+		if field is OptionButton:
+			field.select(int(preferences.values[key]))
+		elif field is Range:
 			field.set_value_no_signal(float(preferences.values[key]))
+			if readouts.has(key):
+				_chat_readout(key, int(field.value))
 		elif field is BaseButton:
 			field.set_pressed_no_signal(bool(preferences.values[key]))
 
@@ -182,7 +231,7 @@ func _refresh_occupied_keys() -> void:
 		var label := GameBindings.label(code)
 		labels.append(label)
 		actions.append("%s — %s" % [label, ", ".join(occupied[code])])
-	occupied_keys.text = "Занятые кнопки\n" + " · ".join(labels)
+	occupied_keys.text = tr("Занятые кнопки\n") + " · ".join(labels)
 	occupied_keys.tooltip_text = "\n".join(actions)
 	occupied_keys.visible = not occupied.is_empty()
 
@@ -208,6 +257,45 @@ func _slider(parent: Control, title: String, key: String, low: float, high: floa
 	line.add_child(slider)
 	slider.value_changed.connect(func(value: float) -> void: preferences.update(key, value))
 	fields[key] = slider
+
+
+func _chat_slider(parent: Control, title: String, key: String, low: int, high: int) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	_label(row, title, 15).custom_minimum_size.x = 150
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 1
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(slider)
+	fields[key] = slider
+	var value_label := _label(row, "", 15)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.custom_minimum_size.x = 55
+	readouts[key] = value_label
+	slider.value_changed.connect(func(value: float) -> void:
+		preferences.update(key, int(value))
+		_chat_readout(key, int(value)))
+
+
+func _chat_readout(key: String, value: int) -> void:
+	readouts[key].text = str(value) if key == "chat_font" else "%d%%" % value
+	if key == "chat_font":
+		chat_sample.add_theme_font_size_override("font_size", value)
+
+
+func _quality(parent: Control, title: String, key: String, choices: Array) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	_label(row, title, 16).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var selector := OptionButton.new()
+	selector.custom_minimum_size.x = 195
+	for choice: String in choices:
+		selector.add_item(choice)
+	selector.item_selected.connect(func(index: int) -> void: preferences.update(key, index))
+	row.add_child(selector)
+	fields[key] = selector
 
 
 func _toggle(parent: Control, title: String, key: String) -> void:

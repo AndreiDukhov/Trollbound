@@ -23,6 +23,8 @@ var shop_hint: Label
 var stock: GridContainer
 var bag_title: Label
 var bag_slots: Array[ArtifactSlot] = []
+var _last_inventory: Array[String] = []
+var _overridden := {}
 var stock_slots: Dictionary = {}
 @onready var bindings: Node = get_node("/root/PlayerSettings")
 
@@ -45,7 +47,7 @@ func configure(state: MatchState) -> void:
 	stock_section.add_child(tabs)
 	for tier: int in range(1, int(simulation.hunter_outpost["max_shop_tier"]) + 1):
 		var tab := Button.new()
-		tab.text = "Т%d" % tier
+		tab.text = "T%d" % tier
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.toggle_mode = true
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -163,18 +165,22 @@ func refresh(enabled: bool) -> void:
 		return
 	if not selected_shop.is_empty() and not simulation.shop_in_range(selected_shop):
 		close_shop()
+	if _last_inventory != simulation.hunter_inventory:
+		_last_inventory = simulation.hunter_inventory.duplicate()
+		_overridden = simulation.overridden_item_effects()
 	var occupied := 0
 	for index: int in range(bag_slots.size()):
 		var item := simulation.hunter_inventory[index]
 		var definition: Dictionary = simulation.content["items"].get(item, {})
-		var hint := "Свободный слот"
+		var hint := tr("Свободный слот")
 		if not item.is_empty():
 			occupied += 1
-			hint = _description(definition) + "\n%s — продать за %d зол. у любой лавки" % [bindings.binding_label("sell_item"), simulation.item_sell_value(item)]
+			hint = _description(definition, true, _overridden.get(index, {}))
+			hint += tr("\n%s — продать за %d зол. у любой лавки") % [bindings.binding_label("sell_item"), simulation.item_sell_value(item)]
 			if definition.has("consume"):
-				hint += "\n%s — использовать" % bindings.binding_label("item_%d" % index)
-		bag_slots[index].render(item, _tint(definition), "", hint, false, simulation.item_tier(definition))
-	var title := "Артефакты   %d / %d" % [occupied, bag_slots.size()]
+				hint += tr("\n%s — использовать") % bindings.binding_label("item_%d" % index)
+		bag_slots[index].render(item, _tint(definition), "", hint, false, simulation.item_tier(definition), _overridden.has(index))
+	var title := tr("Артефакты   %d / %d") % [occupied, bag_slots.size()]
 	if bag_title.text != title:
 		bag_title.text = title
 	if selected_shop.is_empty():
@@ -184,14 +190,14 @@ func refresh(enabled: bool) -> void:
 	for i: int in range(tier_buttons.size()):
 		var tab := tier_buttons[i]
 		tab.modulate = Color.WHITE if i < unlocked else Color("#988d85")
-		tab.tooltip_text = "Доступно · Т%d" % (i + 1) if i < unlocked else simulation.shop_tier_error(i + 1)
-	var help := "Нажми на предмет или перенеси его в сумку"
+		tab.tooltip_text = tr("Доступно · Т%d") % (i + 1) if i < unlocked else simulation.shop_tier_error(i + 1)
+	var help := tr("Нажми на предмет или перенеси его в сумку")
 	if selected_tier == 5:
-		help = "Реликвии · два компонента и золото за ковку"
+		help = tr("Реликвии · два компонента и золото за ковку")
 	if selected_tier > unlocked:
 		help = simulation.shop_tier_error(selected_tier)
 	elif occupied == bag_slots.size() and selected_tier != 5:
-		help = "Сумка заполнена"
+		help = tr("Сумка заполнена")
 	if shop_hint.text != help:
 		shop_hint.text = help
 	for item: String in stock_slots:
@@ -203,14 +209,14 @@ func refresh(enabled: bool) -> void:
 		if not reason.is_empty():
 			hint += "
 " + reason
-		var price := "В сумке" if simulation.hunter_inventory.has(item) and not definition.has("consume") else "%d зол." % int(definition["cost"])
+		var price := tr("В сумке") if simulation.hunter_inventory.has(item) and not definition.has("consume") else tr("%d зол.") % int(definition["cost"])
 		slot.render(item, _tint(definition), price, hint, not reason.is_empty(), simulation.item_tier(definition))
 
 
 func _buy(item: String) -> void:
 	var action := "craft" if simulation.content["items"][item].has("recipe") else "buy_item"
 	if sender.call({"type": action, "item": item}):
-		notice.emit("Артефакт добавлен в сумку")
+		notice.emit(tr("Артефакт добавлен в сумку"))
 		refresh(true)
 
 
@@ -228,7 +234,7 @@ func _drop(source: Dictionary, target: int) -> void:
 	if source.has("item"):
 		var action := "craft" if simulation.content["items"][source["item"]].has("recipe") else "buy_item"
 		if sender.call({"type": action, "item": source["item"], "slot": target}):
-			notice.emit("Артефакт добавлен в сумку")
+			notice.emit(tr("Артефакт добавлен в сумку"))
 	else:
 		sender.call({"type": "move_item", "from": source["from"], "to": target})
 	refresh(true)
@@ -236,13 +242,13 @@ func _drop(source: Dictionary, target: int) -> void:
 
 func _consume(slot: int) -> void:
 	if sender.call({"type": "use_item", "slot": slot}):
-		notice.emit("Предмет использован")
+		notice.emit(tr("Предмет использован"))
 		refresh(true)
 
 
 func _sell(slot: int) -> void:
 	var accepted: bool = sender.call({"type": "sell_item", "slot": slot})
-	notice.emit("Артефакт продан" if accepted else "Для продажи подойди к любой лавке тролля")
+	notice.emit(tr("Артефакт продан") if accepted else tr("Для продажи подойди к любой лавке тролля"))
 	refresh(true)
 
 
@@ -252,48 +258,63 @@ func _tint(definition: Dictionary) -> Color:
 	return ArtifactSlot.ArtifactIcon.TIER_COLORS[simulation.item_tier(definition) - 1]
 
 
-func _description(definition: Dictionary) -> String:
-	var text := "%s · Т%d" % [definition["name"], simulation.item_tier(definition)]
+func _effect_value(stat: String, value: float) -> String:
+	if stat == "siege_lifesteal":
+		return "%d%%" % roundi(value * 100.0)
+	return "+%d" % int(value) if stat == "maul_damage" else str(int(value))
+
+
+func _description(definition: Dictionary, in_bag := false, overridden: Dictionary = {}) -> String:
+	var text := tr("%s · Т%d") % [tr(definition["name"]), simulation.item_tier(definition)]
+	for stat: String in overridden:
+		var winner: Dictionary = overridden[stat]
+		match stat:
+			"maul_damage": text += tr("\nБонус к третьему удару не действует.")
+			"penetration": text += tr("\nПробивание брони не действует.")
+			"siege_lifesteal": text += tr("\nВампиризм от ворот и стен не действует.")
+		text += tr("\n«%s» · Т%d даёт %s вместо %s.") % [tr(winner.name), simulation.item_tier(winner),
+			_effect_value(stat, winner[stat]), _effect_value(stat, definition[stat])]
+	if not overridden.is_empty():
+		text += tr("\nОстальные бонусы действуют.")
 	if definition.has("consume"):
-		text += "\nРасходник   ·   ЛКМ в сумке — использовать"
-	if definition.has("recipe"):
+		text += tr("\nРасходник   ·   ЛКМ в сумке — использовать")
+	if definition.has("recipe") and not in_bag:
 		for component: String in definition["recipe"]:
 			var part: Dictionary = simulation.content["items"][component]
-			var status := "в сумке" if simulation.hunter_inventory.has(component) else "нужен"
-			text += "\n%s · Т%d · %s" % [part["name"], simulation.item_tier(part), status]
-		text += "\nКовка · %d зол. Нажми на рецепт для сборки." % int(definition["cost"])
+			var status := tr("в сумке") if simulation.hunter_inventory.has(component) else tr("нужен")
+			text += tr("\n%s · Т%d · %s") % [tr(part["name"]), simulation.item_tier(part), status]
+		text += tr("\nКовка · %d зол. Нажми на рецепт для сборки.") % int(definition["cost"])
 	if definition.has("quality"):
-		text += "\nКачество %d" % int(definition["quality"])
+		text += tr("\nКачество %d") % int(definition["quality"])
 	if definition.has("damage_bonus"):
-		text += "
-+%s к силе атаки" % definition["damage_bonus"]
+		text += tr("\n+%s к силе атаки") % definition["damage_bonus"]
 	if definition.has("attack_speed_bonus"):
-		text += "\n+%s удара/с" % definition["attack_speed_bonus"]
+		text += tr("\n+%s удара/с") % definition["attack_speed_bonus"]
 	if definition.has("armor_bonus"):
-		text += "\n+%s к броне" % definition["armor_bonus"]
+		text += tr("\n+%s к броне") % definition["armor_bonus"]
 	if definition.has("health_bonus"):
-		text += "
-+%s к максимуму ХП" % definition["health_bonus"]
+		text += tr("\n+%s к максимуму ХП") % definition["health_bonus"]
+	if definition.has("mana_regeneration_bonus"):
+		text += tr("\n+%.2f маны/с · постоянно, пока в сумке") % definition["mana_regeneration_bonus"]
 	if definition.has("regeneration_bonus"):
-		text += "
-+%s ХП/с" % definition["regeneration_bonus"]
+		text += tr("\n+%s ХП/с") % definition["regeneration_bonus"]
 	if definition.has("cooldown_reduction"):
-		text += "\n−%d%% времени перезарядки" % roundi(float(definition["cooldown_reduction"]) * 100.0)
+		text += tr("\n−%d%% времени перезарядки") % roundi(float(definition["cooldown_reduction"]) * 100.0)
 	if definition.has("speed_bonus"):
-		text += "
-+%s к скорости" % definition["speed_bonus"]
-	if definition.has("siege_bonus"):
-		text += "\n+%d%% урона по укреплениям" % roundi(float(definition["siege_bonus"]) * 100.0)
-	if definition.has("penetration"):
-		text += "\nИгнорирует %s брони" % definition["penetration"]
+		text += tr("\n+%s к скорости") % definition["speed_bonus"]
+	if definition.has("maul_damage") and not overridden.has("maul_damage"):
+		text += tr("\nКаждый третий удар по тем же воротам или стене\nдаёт +%d урона до брони, не чаще раза в %d с.") % [definition.maul_damage, definition.maul_cooldown]
+		text += tr("\nСмена цели или пауза дольше %d с сбрасывает серию.\nДействует сильнейший молот. Бонус не критует.") % MatchState.MAUL_RESET_SECONDS
+	if definition.has("penetration") and not overridden.has("penetration"):
+		text += tr("\nПробивание до %d ед., максимум %d%% брони здания.\nУчитывается только наибольшее пробивание.") % [definition.penetration, roundi(MatchState.MAX_ARMOR_PENETRATION * 100.0)]
 	if definition.has("critical"):
-		text += "\n%d%% шанс критического удара" % roundi(float(definition["critical"]) * 100.0)
-	if definition.has("lifesteal"):
-		text += "\n%d%% вампиризма против людей" % roundi(float(definition["lifesteal"]) * 100.0)
+		text += tr("\n+%d%% к шансу крита (×%.2f) по воротам и живым целям.") % [roundi(float(definition.critical) * 100.0), MatchState.CRITICAL_MULTIPLIER]
+	if definition.has("siege_lifesteal") and not overridden.has("siege_lifesteal"):
+		text += tr("\nУдары тролля по воротам и стенам лечат на %d%%\nот снятых ХП, до %d ХП/с. Действует старший тир.") % [roundi(float(definition.siege_lifesteal) * 100.0), definition.leech_per_second]
 	if definition.has("magic_resist"):
-		text += "\n%d%% сопротивления магии" % roundi(float(definition["magic_resist"]) * 100.0)
+		text += tr("\n%d%% сопротивления магии") % roundi(float(definition["magic_resist"]) * 100.0)
 	if definition.has("slow_resist"):
-		text += "\n%d%% сопротивления замедлению" % roundi(float(definition["slow_resist"]) * 100.0)
+		text += tr("\n%d%% сопротивления замедлению") % roundi(float(definition["slow_resist"]) * 100.0)
 	return text
 
 

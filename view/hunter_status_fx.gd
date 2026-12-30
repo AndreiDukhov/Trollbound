@@ -5,6 +5,9 @@ const ICE_SHARDS := 7
 var _embers: Node3D
 var _venom: Node3D
 var _ice: Node3D
+var _sphere: MeshInstance3D
+var _aura: ShaderMaterial
+var _orbits: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -27,6 +30,31 @@ func _ready() -> void:
 	ring.rings = 5
 	ring.ring_segments = 28
 	_add_mark(_ice, ring, _material(Color("#8ed7fa"))).position.y = 0.17
+	var shell := SphereMesh.new()
+	shell.radius = 1.83
+	shell.height = 3.66
+	_aura = ShaderMaterial.new()
+	_aura.shader = preload("res://view/recall.gdshader")
+	_sphere = _add_mark(self, shell, _aura)
+	_sphere.position.y = 1.15
+	_sphere.hide()
+	var orbit := TorusMesh.new()
+	orbit.outer_radius = 1.88
+	orbit.inner_radius = 1.842
+	orbit.rings = 64
+	orbit.ring_segments = 8
+	for color: Color in [Color("#8cf7ff"), Color("#cea7ff")]:
+		_orbits.append(_add_mark(_sphere, orbit, _material(color)))
+
+
+func show_recall(progress: float) -> void:
+	_sphere.visible = progress >= 0.0
+	if not _sphere.visible:
+		return
+	_aura.set_shader_parameter("progress", progress)
+	_sphere.scale = Vector3.ONE * (0.8 + 0.2 * smoothstep(0.0, 0.1, progress) + 0.035 * sin(progress * TAU * 3))
+	_orbits[0].rotation = Vector3(0.66, TAU * progress, 0)
+	_orbits[1].rotation = Vector3(-0.88, -TAU * progress, 0)
 
 
 func refresh(burning: bool, poisoned: bool, slowed: bool, seconds: float) -> void:

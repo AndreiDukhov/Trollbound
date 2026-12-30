@@ -71,41 +71,9 @@ static func make_supplied_unit(parent: Node3D, height: float, team: Color, hunte
 	rig.scale = Vector3.ONE * height
 	parent.add_child(rig)
 	rig.configure(hunter)
-	if hunter:
-		var chest := rig.socket("Spine2")
-		var shell := Character.piece(chest, Vector3(0, -0.086, 0.014), Vector3(0.52, 0.36, 0.37),
-			"jerkin", Color("#7d7166"), Finish.LEATHER)
-		shell.hide()
-		rig.set_meta("armor_shell", shell)
-		var shoulders: Array[Node3D] = []
-		var shins: Array[Node3D] = []
-		var hands: Array[Node3D] = []
-		var weapon_grips: Array[Node3D] = []
-		for side in ["Left", "Right"]:
-			shoulders.append(rig.socket(side + "Arm"))
-			shins.append(rig.socket(side + "Leg", Vector3.ZERO, PI))
-			hands.append(rig.socket(side + "Hand", Vector3(0, -0.020, 0.028), PI))
-			var sign := -1.0 if side == "Left" else 1.0
-			# Imported wrists point along the fingers. The handle crosses the palm.
-			var grip := rig.socket(side + "Hand", Vector3(sign * 0.032, 0.075, 0.020), -sign * 0.76)
-			grip.name = side + "WeaponGrip"
-			grip.set_meta("grip_offset", Vector3.ZERO)
-			grip.set_meta("palm_grip", true)
-			weapon_grips.append(grip)
-		rig.set_meta("arms", shoulders)
-		rig.set_meta("knees", shins)
-		rig.set_meta("elbows", hands)
-		rig.set_meta("weapon_grips", weapon_grips)
-	else:
-		rig.set_meta("appearance", look)
-		var chest := rig.socket("Spine2", Vector3(0, -0.29, -0.034), PI)
-		var cape_style: int = look["cape"]
-		if cape_style < 3:
-			var tint := team if look["cape_color"] == 0 else ElfAppearance.color("cape_color", look["cape_color"])
-			_cloak(chest, [0.31, 0.54, 0.24][cape_style], [0.155, 0.21, 0.25][cape_style], tint)
-		var armband := rig.socket("LeftArm", Vector3(0.042, -0.028, 0))
-		var sleeve := _frustum(armband, Vector3.ZERO, 0.055, 0.057, 0.044, team, 16)
-		sleeve.rotation.z = PI * 0.5
+	if not hunter:
+		rig.wardrobe = SuppliedActor.Wardrobe.new(rig)
+		rig.wardrobe.apply(ElfAppearance.normalize(look), team)
 	return rig
 
 
@@ -117,7 +85,7 @@ static func _builder_details(bones: Dictionary, team: Color, look: Dictionary) -
 	gear.scale = Vector3(0.69,0.77,0.67)
 	var cape_style: int = look["cape"]
 	if cape_style < 3:
-		var tint := team if look["cape_color"] == 0 else ElfAppearance.color("cape_color",look["cape_color"])
+		var tint := ElfAppearance.cape_dye(look,team)
 		_cloak(gear,[0.31,0.54,0.24][cape_style],[0.155,0.21,0.25][cape_style],tint)
 	var pouch := _box(gear,Vector3(0.146,-0.044,-0.025),Vector3(0.084,0.103,0.087),Color("#8b6343"))
 	Surface.paint(pouch,Finish.LEATHER)
@@ -301,179 +269,8 @@ static func _cloak(torso: Node3D, length: float, hem: float, tint: Color) -> voi
 	(cape.material_override as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
-static func update_troll_equipment(rig: Node3D, damage: float, armor: float, inventory: Array[String] = []) -> void:
-	var weapon_tier := clampi(floori(damage / 25.0), 0, 6)
-	# Highest priority equipped weapon determines the silhouette even after rearranging the bag.
-	if inventory.has("caldera_maul"):
-		weapon_tier = 7
-	elif inventory.has("crimson_reaper"):
-		weapon_tier = 8
-	elif inventory.has("thunder_grips"):
-		weapon_tier = 9
-	var armor_tier := clampi(floori(armor / 25.0), 0, 3)
-	var elbows: Array = rig.get_meta("elbows")
-	var weapon_grips: Array = rig.get_meta("weapon_grips", elbows)
-	if int(rig.get_meta("weapon_tier", -1)) != weapon_tier:
-		var hand: Node3D = weapon_grips[1]
-		var old_weapon := hand.get_node_or_null("TrollWeapon")
-		if old_weapon != null:
-			hand.remove_child(old_weapon)
-			old_weapon.queue_free()
-		if weapon_tier > 0:
-			_make_troll_weapon(hand, weapon_tier)
-		rig.set_meta("weapon_tier", weapon_tier)
-	var shield_on := inventory.has("last_citadel")
-	var greaves_on := inventory.has("seven_winds")
-	var ornaments := int(shield_on) + 2 * int(greaves_on) + 4 * int(weapon_tier == 9)
-	if int(rig.get_meta("relic_set", 0)) != ornaments:
-		for piece: Node3D in rig.get_meta("relic_parts", []):
-			piece.get_parent().remove_child(piece)
-			piece.queue_free()
-		var pieces: Array[Node3D] = []
-		var offhand: Node3D = rig.get_meta("elbows")[0]
-		if shield_on:
-			var shield := _gear_plate(offhand, PackedVector2Array([Vector2(-0.15, -0.22), Vector2(0, -0.27),
-				Vector2(0.15, -0.22), Vector2(0.132, 0.075), Vector2(0, 0.21), Vector2(-0.132, 0.075)]), 0.049, Color("#abc0d1"))
-			shield.position = Vector3(-0.095, -0.054, -0.028)
-			shield.rotation = Vector3(1.48, -0.93, 0.12)
-			_crystal(shield, Vector3(0, 0.035, -0.04), 0.045, 0.085, Color("#6aaff1"))
-			pieces.append(shield)
-		if greaves_on:
-			for i: int in range(2):
-				var knee: Node3D = rig.get_meta("knees")[i]
-				var side := -1.0 if i == 0 else 1.0
-				var cuff := _frustum(knee, Vector3(0, -0.076, 0), 0.106, 0.092, 0.127, COPPER, 8)
-				for j: int in range(3):
-					var wing := _ellipsoid(cuff, Vector3(side * 0.096, 0.024 + j * 0.018, 0.034 + j * 0.039), Vector3(0.031, 0.125, 0.047), Color("#e6d9ac"))
-					wing.rotation.x = 0.44 + j * 0.23
-				pieces.append(cuff)
-		if weapon_tier == 9:
-			var offhand_grip: Node3D = weapon_grips[0]
-			_make_troll_weapon(offhand_grip, 9)
-			pieces.append(offhand_grip.get_node("TrollWeapon"))
-		rig.set_meta("relic_parts", pieces)
-		rig.set_meta("relic_set", ornaments)
-	if int(rig.get_meta("armor_tier", -1)) != armor_tier:
-		for piece: Node3D in rig.get_meta("armor_parts", []):
-			piece.get_parent().remove_child(piece)
-			piece.queue_free()
-		rig.set_meta("armor_parts", _make_troll_armor(rig, armor_tier))
-		rig.set_meta("armor_tier", armor_tier)
-
-
-static func _make_troll_weapon(hand: Node3D, tier: int) -> void:
-	var weapon := Node3D.new()
-	weapon.name = "TrollWeapon"
-	weapon.position = hand.get_meta("grip_offset", Vector3(0, -0.144, -0.03))
-	if hand.has_meta("grip_offset"):
-		weapon.scale = Vector3.ONE * 0.72
-	if tier == 9 and hand.has_meta("palm_grip"):
-		weapon.basis = hand.basis.inverse() * Basis(Vector3.RIGHT, PI * 0.5).scaled(weapon.scale)
-	hand.add_child(weapon)
-	var wood := Color("#895f3e")
-	var steel := Color("#a7c0c8")
-	match tier:
-		7:
-			_frustum(weapon, Vector3(0, 0, -0.32), 0.038, 0.047, 0.90, wood, 9).rotation.x = PI * 0.5
-			var block := _frustum(weapon, Vector3(0, 0, -0.72), 0.205, 0.205, 0.56, Color("#433839"), 8)
-			block.rotation.z = PI * 0.5
-			for x: float in [-0.245, -0.10, 0.12, 0.245]:
-				var band := _frustum(block, Vector3(0, x, 0), 0.209, 0.209, 0.018, Color("#ff963e"), 8)
-				_charged_tower_part(band, 1.35)
-		8:
-			_frustum(weapon, Vector3(0, 0, -0.012), 0.035, 0.033, 0.30, wood, 8).rotation.x = PI * 0.5
-			_box(weapon, Vector3(0, 0, -0.16), Vector3(0.25, 0.054, 0.056), COPPER)
-			var blade := PackedVector2Array([Vector2(-0.08, -0.16), Vector2(0.07, -0.16), Vector2(0.12, -0.52),
-				Vector2(0.27, -0.92), Vector2(0.03, -0.76), Vector2(-0.07, -0.50)])
-			_gear_plate(weapon, blade, 0.046, Color("#d44e69"))
-			_ellipsoid(weapon, Vector3(0, 0.031, -0.175), Vector3(0.071, 0.043, 0.092), Color("#ff875a"))
-		9:
-			_ellipsoid(weapon, Vector3(0, 0.015, -0.032), Vector3(0.251, 0.196, 0.251), METAL)
-			for i: int in range(3):
-				var talon := _frustum(weapon, Vector3((i - 1) * 0.064, 0.01, -0.157), 0.003, 0.025, 0.19, Color("#94d8ff"), 5)
-				talon.rotation.x = -1.02
-				_charged_tower_part(talon, 1.2)
-		1:
-			var log_mesh := _frustum(weapon, Vector3(0, 0, -0.22), 0.098, 0.108, 0.52, wood, 9)
-			log_mesh.rotation.x = -PI * 0.5
-			_surface(log_mesh, 1)
-			for z: float in [-0.478, 0.039]:
-				_frustum(weapon, Vector3(0, 0, z), 0.085, 0.090, 0.014, Color("#cf9b63"), 9).rotation.x = PI * 0.5
-				_frustum(weapon, Vector3(0, 0, z - 0.010), 0.035, 0.035, 0.007, Color("#a87950"), 9).rotation.x = PI * 0.5
-			_frustum(weapon, Vector3(0.105, 0.030, -0.35), 0.017, 0.043, 0.12, wood.darkened(0.12)).rotation.z = -1.02
-		2:
-			_frustum(weapon, Vector3(0, 0, -0.15), 0.052, 0.036, 0.44, wood, 8).rotation.x = -PI * 0.5
-			_frustum(weapon, Vector3(0, 0, -0.42), 0.128, 0.054, 0.36, wood.darkened(0.20), 8).rotation.x = -PI * 0.5
-			for z: float in [-0.49, -0.565]:
-				_frustum(weapon, Vector3(0, 0, z), 0.112, 0.116, 0.034, METAL, 8).rotation.x = -PI * 0.5
-				for side: float in [-1.0, 1.0]:
-					_ellipsoid(weapon, Vector3(side * 0.106, 0, z), Vector3(0.051, 0.044, 0.043), COPPER)
-		4:
-			_frustum(weapon, Vector3(0, 0, 0.015), 0.030, 0.030, 0.24, TIMBER, 8).rotation.x = -PI * 0.5
-			_box(weapon, Vector3(0, 0, -0.115), Vector3(0.285, 0.054, 0.062), COPPER)
-			_ellipsoid(weapon, Vector3(0, 0, 0.146), Vector3(0.078, 0.071, 0.067), METAL)
-			_gear_plate(weapon, PackedVector2Array([Vector2(-0.088, -0.143), Vector2(0.088, -0.143),
-				Vector2(0.089, -0.63), Vector2(0, -0.823), Vector2(-0.089, -0.63)]), 0.046, steel)
-			_box(weapon, Vector3(0, 0.024, -0.405), Vector3(0.017, 0.014, 0.495), METAL.lightened(0.19))
-		_:
-			var massive := tier >= 5
-			var head_z := -0.70 if massive else -0.48
-			_frustum(weapon, Vector3(0, 0, head_z * 0.48), 0.038 if massive else 0.029, 0.032,
-				absf(head_z) + 0.28, wood, 9).rotation.x = -PI * 0.5
-			_box(weapon, Vector3(0, 0, head_z), Vector3(0.143, 0.137, 0.15), METAL)
-			weapon.rotate_z(0.90)
-			var sides := [1.0, -1.0] if massive else [1.0]
-			for side: float in sides:
-				var spread := 0.34 if massive else 0.234
-				var edge := _forged_axe_blade(weapon, head_z, spread, side, tier == 6)
-				if tier == 6:
-					var light := edge.material_override as StandardMaterial3D
-					light.emission_enabled = true
-					light.emission = Color("#21dec5")
-					light.emission_energy_multiplier = 1.7
-					for i: int in range(3):
-						var rune := _box(weapon, Vector3(spread * 0.61 * side, 0.044, head_z + (i - 1) * 0.067),
-							Vector3(0.075, 0.014, 0.023), Color("#86fff2"))
-						rune.rotation.y = side * (0.50 if i % 2 == 0 else -0.50)
-						rune.material_override = light
-			if tier == 6:
-				var glow := OmniLight3D.new()
-				glow.position.z = head_z
-				glow.light_color = Color("#38dfd0")
-				glow.light_energy = 0.42
-				glow.omni_range = 0.78
-				weapon.add_child(glow)
-
-
-static func _forged_axe_blade(parent: Node3D, socket_z: float, reach: float, side: float, enchanted: bool) -> MeshInstance3D:
-	# Cross sections go from the thick eye of the axe to a thin, convex cutting edge.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for face: int in [-1,1]:
-		for row in range(24):
-			for col in range(10):
-				for corner: Vector2i in [Vector2i(0,0),Vector2i(1,0),Vector2i(0,1),Vector2i(1,0),Vector2i(1,1),Vector2i(0,1)]:
-					var v := (row + corner.y) / 24.0
-					var u := (col + corner.x) / 10.0
-					var arc := 2.0 * v - 1.0
-					var x := lerpf(0.018, reach * (1.0 - 0.18 * arc * arc), u)
-					var flare := u * u * (3.0 - 2.0 * u)
-					var z := socket_z + arc * lerpf(0.054,reach*0.69,flare) + 0.075 * flare * v
-					var y := face * (0.0016 + 0.039 * (1.0 - pow(u,1.8)) * (1.0 - 0.38 * arc * arc))
-					st.set_uv(Vector2(u,v))
-					st.set_color(Color("#dbe8eb") if u>0.81 else Color("#8c9da1"))
-					st.add_vertex(Vector3(side*x,y,z))
-	st.generate_normals()
-	st.generate_tangents()
-	var blade := _part(parent,st.commit(),Vector3.ZERO,Color("#9aa9ad"))
-	Surface.paint(blade,Finish.IRON)
-	var steel := blade.material_override as StandardMaterial3D
-	steel.cull_mode = BaseMaterial3D.CULL_DISABLED
-	steel.vertex_color_use_as_albedo = true
-	steel.roughness = 0.38
-	if enchanted:
-		steel.albedo_color = Color("#82bdc7")
-	return blade
+static func update_troll_equipment(rig: SuppliedActor, damage: float, armor: float, inventory: Array[String] = []) -> void:
+	rig.gear.equip(damage, armor, inventory)
 
 
 static func _gear_plate(parent: Node3D, outline: PackedVector2Array, thickness: float, tint: Color) -> MeshInstance3D:
@@ -507,31 +304,6 @@ static func _gear_plate(parent: Node3D, outline: PackedVector2Array, thickness: 
 	metal.metallic = 0.46
 	metal.roughness = 0.39
 	return part
-
-
-static func _make_troll_armor(rig: Node3D, tier: int) -> Array[Node3D]:
-	var shell: MeshInstance3D = rig.get_meta("armor_shell")
-	shell.visible = tier > 0
-	var parts: Array[Node3D] = []
-	if tier == 0:
-		return parts
-	var surface := StandardMaterial3D.new()
-	var finish: int = [Finish.PLAIN,Finish.LEATHER,Finish.MAIL,Finish.IRON][tier]
-	surface.albedo_texture = Surface.ALBEDO[finish]
-	surface.normal_enabled = true
-	surface.normal_texture = Surface.NORMALS[finish]
-	surface.normal_scale = 0.78
-	surface.uv1_scale = Vector3(5,5,1) if tier == 2 else Vector3(2,2,1)
-	surface.metallic = 0.52 if tier > 1 else 0.0
-	surface.roughness = 0.48 if tier > 1 else 0.84
-	surface.cull_mode = BaseMaterial3D.CULL_DISABLED
-	shell.material_override = surface
-	if tier == 3:
-		for arm: Node3D in rig.get_meta("arms"):
-			var plate := _ellipsoid(arm,Vector3(0,-0.005,0),Vector3(0.176,0.107,0.162),Color("#828b8c"))
-			Surface.paint(plate,Finish.IRON)
-			parts.append(plate)
-	return parts
 
 
 static func animate_unit(rig: Node3D, movement: Vector2, work_direction: Vector2, tick: float) -> void:
@@ -586,10 +358,10 @@ static func arm_champion(rig: Node3D, heavy: bool) -> void:
 		for tool in grip.get_children():
 			if tool is MeshInstance3D:
 				tool.hide()
-	_box(hand, Vector3(0, -0.14, -0.22), Vector3(0.055, 0.047, 0.32), TRIM)
+	_box(hand, Vector3(0, -0.14, -0.22), Vector3(0.047, 0.055, 0.32), TRIM)
 	var tip := _frustum(hand, Vector3(0, -0.14, -0.40), 0.005, 0.031, 0.09, TRIM)
 	tip.rotation.x = -PI * 0.5
-	_box(hand, Vector3(0, -0.14, -0.13), Vector3(0.12, 0.06, 0.05), COPPER)
+	_box(hand, Vector3(0, -0.14, -0.13), Vector3(0.06, 0.12, 0.05), COPPER)
 	var shield := _frustum(arms[0], Vector3(-0.10, -0.11, -0.05), 0.13, 0.135, 0.035, METAL, 8)
 	shield.rotation.z = PI * 0.5
 	if heavy:
@@ -615,10 +387,20 @@ static func make_rally_flag(parent: Node3D) -> Node3D:
 	return flag
 
 
-static func make_wolf(parent: Node3D) -> Node3D:
+static func make_wolf(parent: Node3D, leader := false) -> Node3D:
 	var rig := Node3D.new()
 	parent.add_child(rig)
-	var fur := Color("#958e81")
+	var fur := Color("#39363b") if leader else Color("#958e81")
+	if leader:
+		rig.scale = Vector3.ONE * 1.32
+		rig.set_meta("pick_radius", 0.39)
+		rig.set_meta("model_height", 1.39)
+		var collar := _frustum(rig, Vector3(0,0.68,-0.41),0.212,0.23,0.115,Color("#843323"),16)
+		collar.rotation.x = -0.84
+		for side: int in [-1,1]:
+			for i in range(3):
+				var stud := _frustum(rig,Vector3(side*0.226,0.65+i*0.065,-0.474+i*0.065),0.004,0.05,0.136,Color("#ebbd74"),8)
+				stud.rotation.z = -side*1.12
 	var body_rows := [Vector4(0.50,0.12,0.18,0.13),Vector4(0.39,0.36,0.45,0.07),
 		Vector4(0.22,0.48,0.52,0),Vector4(-0.02,0.48,0.46,0.01),Vector4(-0.22,0.35,0.33,0.07),
 		Vector4(-0.36,0.43,0.40,0.04),Vector4(-0.48,0.30,0.31,0),Vector4(-0.50,0.07,0.10,0)]
@@ -639,7 +421,7 @@ static func make_wolf(parent: Node3D) -> Node3D:
 		ear.scale.z = 0.47
 		ear.rotation.z = -side*0.13
 		Surface.paint(ear,Finish.FUR)
-		_ellipsoid(rig,Vector3(side*0.097,0.779,-0.684),Vector3(0.031,0.021,0.027),Color("#8e7444"))
+		_ellipsoid(rig,Vector3(side*0.097,0.779,-0.684),Vector3(0.031,0.021,0.027),Color("#ffb431") if leader else Color("#8e7444"))
 	_ellipsoid(rig,Vector3(0,0.705,-0.883),Vector3(0.12,0.074,0.077),Color("#272626"))
 	var legs: Array[Node3D] = []
 	for z: float in [-0.28,0.32]:
@@ -908,33 +690,6 @@ static func make_stump(parent: Node3D) -> void:
 	_frustum(parent, Vector3.UP * 0.295, 0.087, 0.087, 0.009, Color("#a17a53"), 9)
 
 
-static func make_construction_marker(parent: Node3D, size: Vector2) -> Node3D:
-	var marker := Node3D.new()
-	parent.add_child(marker)
-	for x: float in [-0.42, 0.42]:
-		for z: float in [-0.42, 0.42]:
-			_box(marker, Vector3(x * size.x, 0.15, z * size.y), Vector3(0.16, 0.35, 0.16), COPPER)
-	var label := Label3D.new()
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position.y = 1.25
-	label.font_size = 34
-	label.outline_size = 9
-	label.modulate = Color("#ffe0a3")
-	marker.add_child(label)
-	marker.set_meta("progress", label)
-	var frame := _box(marker, Vector3(0, 0.055, 0), Vector3(size.x * 0.72, 0.1, size.y * 0.72), TIMBER)
-	marker.set_meta("frame", frame)
-	return marker
-
-
-static func update_construction_marker(marker: Node3D, progress: float) -> void:
-	var label: Label3D = marker.get_meta("progress")
-	label.text = "%d%%" % roundi(progress * 100) if progress > 0.0 else "В пути"
-	var frame: MeshInstance3D = marker.get_meta("frame")
-	frame.scale.y = 1.0 + 4.0 * progress
-	frame.position.y = 0.05 * frame.scale.y
-
-
 static func _box(parent: Node3D, position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	return _part(parent, Shape.bevel_box(size), position, color)
 
@@ -960,6 +715,10 @@ static func _part(parent: Node3D, mesh: Mesh, position: Vector3, color: Color) -
 static func _surface(part: MeshInstance3D, surface_kind: int) -> void:
 	var base: StandardMaterial3D = part.material_override
 	var color: Color = part.get_meta("base_tint", base.albedo_color)
+	part.material_override = building_material(surface_kind, color)
+
+
+static func building_material(surface_kind: int, color: Color) -> ShaderMaterial:
 	var key := "%d:%s" % [surface_kind, color.to_html()]
 	if not _building_materials.has(key):
 		var material := ShaderMaterial.new()
@@ -969,7 +728,22 @@ static func _surface(part: MeshInstance3D, surface_kind: int) -> void:
 		material.set_shader_parameter("swatch", BUILDING_MAPS[surface_kind])
 		material.set_shader_parameter("relief", BUILDING_NORMALS[surface_kind])
 		_building_materials[key] = material
-	part.material_override = _building_materials[key]
+	return _building_materials[key]
+
+
+# One draw per finish, whether the pile contains two planks or fifty.
+static func batch_blocks(parent: Node3D, transforms: Array, surface_kind: int, tint: Color) -> MultiMesh:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = Shape.bevel_box(Vector3.ONE)
+	batch.instance_count = transforms.size()
+	for i in transforms.size():
+		batch.set_instance_transform(i, transforms[i])
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = batch
+	instance.material_override = building_material(surface_kind, tint)
+	parent.add_child(instance)
+	return batch
 
 
 static func tint_memory(node: Node) -> void:
@@ -988,10 +762,13 @@ static func tint_memory(node: Node) -> void:
 		return
 	if node.has_meta("tree_mesh"):
 		var tree: MeshInstance3D = node.get_meta("tree_mesh")
+		tree.set_instance_shader_parameter("remembered", true)
 		for i: int in range(tree.mesh.get_surface_count()):
-			var mat := tree.mesh.surface_get_material(i).duplicate() as StandardMaterial3D
-			mat.albedo_color = Color("#71808d")
-			tree.set_surface_override_material(i,mat)
+			var source := tree.mesh.surface_get_material(i)
+			if source is StandardMaterial3D:
+				var bark := source.duplicate() as StandardMaterial3D
+				bark.albedo_color = Color("#71808d")
+				tree.set_surface_override_material(i, bark)
 		tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return
 	if node is MeshInstance3D:

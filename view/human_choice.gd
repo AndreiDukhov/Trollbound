@@ -62,7 +62,7 @@ func offer(title: String, price: Dictionary, balances: Dictionary, reason: Strin
 		caption.add_theme_color_override("font_color", text_color)
 	picture.modulate = Color("#948779") if locked else Color.WHITE
 	detail.visible = locked or price.is_empty()
-	detail.text = reason.get_slice("\n", 0).replace("Исследовательский центр · нужен уровень ", "Нужен центр Т")
+	detail.text = reason.get_slice("\n", 0).replace(tr("Исследовательский центр · нужен уровень %d").trim_suffix("%d"), tr("Нужен центр Т"))
 	costs.visible = not detail.visible
 	if not costs.visible:
 		return

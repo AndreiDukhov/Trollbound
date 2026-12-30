@@ -11,6 +11,8 @@ const CONTROLS := {
 	"cancel": ["Меню матча / назад", KEY_ESCAPE],
 	"clear_queue": ["Очистить очередь", KEY_BACKSPACE],
 	"focus": ["Выбрать своего персонажа и навести камеру", KEY_F1],
+	"last_event": ["К последнему событию", KEY_SPACE],
+	"technology": ["Дерево технологий", KEY_F2],
 	"dismiss": ["Снести своё здание / распустить отряд", KEY_DELETE],
 	"settings": ["Настройки", KEY_F10],
 	"grid": ["Включить сетку", KEY_G],
@@ -52,12 +54,12 @@ static func definitions() -> Dictionary:
 	for id: String in CAMERA:
 		items[id] = [CAMERA[id][0], CAMERA[id][1], "Камера"]
 	for slot: int in range(BAG_KEYS.size()):
-		items["item_%d" % slot] = ["Использовать предмет %d" % (slot + 1), BAG_KEYS[slot], "Инвентарь"]
+		items["item_%d" % slot] = [String(TranslationServer.translate("Использовать предмет %d")) % (slot + 1), BAG_KEYS[slot], "Инвентарь"]
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/prototype.json"))
 	for kind: String in config["buildings"]:
 		var definition: Dictionary = config["buildings"][kind]
 		if definition.has("cost") and not definition.get("specialization", false) and kind not in ["wall", "tower", "camp", "gate"]:
-			items["construct_" + kind] = ["Строить: " + str(definition["name"]), KEY_NONE, "Строительство"]
+			items["construct_" + kind] = [String(TranslationServer.translate("Строить: ")) + String(TranslationServer.translate(definition["name"])), KEY_NONE, "Строительство"]
 	var sets := {"elf": config["elf_abilities"], "troll": config["hero"]["abilities"], "champion": config["champion_abilities"]}
 	var captions := {"elf": "Навыки строителя", "troll": "Навыки тролля", "champion": "Навыки героя"}
 	for role: String in sets:
@@ -84,7 +86,7 @@ static func valid(code_value: int) -> bool:
 static func label(code_value: int) -> String:
 	if code_value == 0:
 		return "—"
-	return MOUSE_LABELS.get(-code_value, "—") if code_value < 0 else OS.get_keycode_string(code_value)
+	return String(TranslationServer.translate(MOUSE_LABELS.get(-code_value, "—"))) if code_value < 0 else OS.get_keycode_string(code_value)
 
 
 static func different_context(first: String, second: String) -> bool:

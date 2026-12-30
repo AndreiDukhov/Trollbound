@@ -9,6 +9,8 @@ signal action_requested(key: String)
 
 var state: MatchState
 var abilities: Dictionary = {}
+var empty_slots: Array[Button] = []
+var _displayed_slots: Array[String] = []
 var elf_abilities: Dictionary = {}
 var champion_abilities: Dictionary = {}
 var champion_grid: GridContainer
@@ -40,7 +42,7 @@ func configure(simulation: MatchState, stat_row: HBoxContainer) -> void:
 		["move_order", "Идти", "Укажи точку перемещения."],
 		["stop_order", "Стоп", "Остановиться и сбросить очередь приказов."],
 		["attack_move", "Атака по пути", "Укажи точку. Бойцы вступят в бой с видимыми врагами и продолжат маршрут."],
-		["hero_skills", "Книга навыков", "Изучить или усилить способность."],
+		["hero_skills", "Книга навыков", "Изучай способности и выбирай четыре навыка для панели."],
 		["hero_stats", "Характеристики", "Распределить очки или купить улучшение за золото."],
 	]:
 		var key: String = entry[0]
@@ -51,7 +53,7 @@ func configure(simulation: MatchState, stat_row: HBoxContainer) -> void:
 		cell["hint"] = entry[2]
 		combat_cells[key] = cell
 	hunter_grid = _action_grid(box)
-	hunter_grid.columns = 4
+	hunter_grid.columns = state.hunter_slots.size()
 	elf_grid = _action_grid(box)
 	champion_grid = _action_grid(box)
 	building_panel = VBoxContainer.new()
@@ -76,6 +78,16 @@ func configure(simulation: MatchState, stat_row: HBoxContainer) -> void:
 	for key: String in state.content["hero"]["abilities"]:
 		var definition := state.ability_definition(2, key)
 		abilities[key] = _ability_cell(hunter_grid, key, definition["key"], 43)
+	for slot in state.hunter_slots.size():
+		var empty := _icon_cell(hunter_grid, "", "", 43)
+		var button: Button = empty["button"]
+		empty["icon"].hide()
+		button.text = "+"
+		button.add_theme_font_size_override("font_size", 38)
+		button.tooltip_text = "Свободное место · открыть книгу навыков"
+		button.pressed.connect(action_requested.emit.bind("hero_skills"))
+		empty_slots.append(button)
+	_sync_hunter_slots()
 	var controls: Array[Array] = [
 		["build", "camp", "9", "Строительство\nОткрывает каталог сооружений."],
 		["repair", "stat:regen", "", "Ремонт\nВыбери повреждённое союзное сооружение."],
@@ -144,13 +156,28 @@ func _icon_cell(parent: GridContainer, mark: String, shortcut: String, height: i
 	return {"button": button, "icon": icon, "badge": badge, "hotkey": hotkey}
 
 
+func _sync_hunter_slots() -> void:
+	if _displayed_slots == state.hunter_slots:
+		return
+	_displayed_slots = state.hunter_slots.duplicate()
+	for key: String in abilities:
+		abilities[key]["button"].visible = _displayed_slots.has(key)
+	for slot in _displayed_slots.size():
+		var key := _displayed_slots[slot]
+		empty_slots[slot].visible = key.is_empty()
+		var button: Button = empty_slots[slot] if key.is_empty() else abilities[key]["button"]
+		hunter_grid.move_child(button, slot)
+
+
 func refresh(player_id: int, selected_id: int, enabled: bool, building_cell: Vector2i, squad_only: bool = false, combat_selection: bool = false, aimed: String = "") -> void:
 	visible = enabled
 	var building: Dictionary = state.buildings.get(building_cell, {})
 	var troll := player_id == 2
+	if troll:
+		_sync_hunter_slots()
 	var show_building: bool = not building.is_empty() and (not troll or building.get("kind") == "hunter_camp")
 	var hero_controls := state.warband.champions.has(player_id)
-	heading.text = state.content["buildings"][building["kind"]]["name"] if show_building else "Приказы и способности"
+	heading.text = state.content["buildings"][building["kind"]]["name"] if show_building else tr("Приказы и способности")
 	combat_grid.visible = combat_selection
 	for key: String in combat_cells:
 		var cell: Dictionary = combat_cells[key]
@@ -160,13 +187,13 @@ func refresh(player_id: int, selected_id: int, enabled: bool, building_cell: Vec
 			var points := state.hero.ability_points if key == "hero_skills" else state.hero.stat_points
 			cell["badge"].text = str(points) if points > 0 else ""
 		cell["hotkey"].text = shortcut
-		cell["button"].tooltip_text = "%s  [%s]\n%s" % [cell["title"], shortcut, cell["hint"]]
+		cell["button"].tooltip_text = "%s  [%s]\n%s" % [tr(cell["title"]), shortcut, tr(cell["hint"])]
 		cell["button"].modulate = Color("#ffc989") if key == aimed else Color.WHITE
 	hunter_grid.visible = troll and selected_id == player_id and not show_building and not squad_only
 	elf_grid.visible = not troll and not hero_controls and not show_building and not squad_only
 	champion_grid.visible = hero_controls and not show_building and not squad_only
 	if combat_selection:
-		heading.text = "Приказы отряда" if squad_only else "Приказы и способности"
+		heading.text = tr("Приказы отряда") if squad_only else tr("Приказы и способности")
 	elif squad_only:
 		heading.text = "Отряд"
 	for key: String in actions:
@@ -194,18 +221,24 @@ func refresh(player_id: int, selected_id: int, enabled: bool, building_cell: Vec
 	for stat: String in stats:
 		stats[stat]["tile"].visible = stat in visible_stats
 	if selected_id != 0:
-		_set_stat("move", "%.1f" % state.movement_speed(selected_id), "%.2f кл/с" % state.movement_speed(selected_id))
+		_set_stat("move", "%.1f" % state.movement_speed(selected_id), tr("%.2f кл/с") % state.movement_speed(selected_id))
 		if selected_id == 2:
-			_set_stat("power", str(snappedf(state.hunter_attack_power(), 0.1)), "%.1f за удар" % state.hunter_attack_power())
-			_set_stat("tempo", "%.2f" % state.hunter_attack_speed(), "%.2f удара/с" % state.hunter_attack_speed())
+			var power_hint := tr("%.1f за удар") % state.hunter_attack_power()
+			power_hint += tr("\nКрит по воротам и живым целям — %d%% (×%.2f)") % [
+				roundi(state.hunter_critical_chance() * 100.0), MatchState.CRITICAL_MULTIPLIER
+			]
+			_set_stat("power", str(snappedf(state.hunter_attack_power(), 0.1)), power_hint)
+			_set_stat("tempo", "%.2f" % state.hunter_attack_speed(), tr("%.2f удара/с") % state.hunter_attack_speed())
 			if not show_building_armor:
 				_set_armor(state.hunter_armor(), minf(0.85, state.hunter_armor_reduction()))
-			_set_stat("regen", str(snappedf(state.hunter_regeneration(), 0.1)), "%.1f ХП/с" % state.hunter_regeneration())
+			var regen_hint := tr("%.1f ХП/с") % state.hunter_regeneration()
+			regen_hint += "\n" + tr("%.1f маны/с") % state.hunter_mana_regeneration()
+			_set_stat("regen", str(snappedf(state.hunter_regeneration(), 0.1)), regen_hint)
 		else:
 			var mana := float(state.content["simulation"]["elf_mana_per_second"])
 			var construction_time := float(state.construction_ticks) / state.ticks_per_second
-			_set_stat("mana", "%.1f" % mana, "%.1f маны/с" % mana)
-			_set_stat("work", "%.1f" % construction_time, "%.1f с после подхода" % construction_time)
+			_set_stat("mana", "%.1f" % mana, tr("%.1f маны/с") % mana)
+			_set_stat("work", "%.1f" % construction_time, tr("%.1f с после подхода") % construction_time)
 	if not enabled or show_building or squad_only:
 		return
 	var cells := abilities if troll else (champion_abilities if hero_controls else elf_abilities)
@@ -247,13 +280,13 @@ func _refresh_building_actions(player_id: int, building: Dictionary, cell: Vecto
 		var remaining := state.goblin_wave_remaining()
 		var reason := state.goblin_wave_error()
 		summon.disabled = not reason.is_empty()
-		summon.text = "Призвать гоблинов" if remaining == 0 else "Гоблины через %d с" % ceili(float(remaining) / state.ticks_per_second)
-		var hint := "Гоблины одним отрядом идут к флажку на холме и атакуют сами. Перезарядка · %d с." % int(rules["cooldown"])
+		summon.text = tr("Призвать гоблинов") if remaining == 0 else tr("Гоблины через %d с") % ceili(float(remaining) / state.ticks_per_second)
+		var hint := tr("Гоблины одним отрядом идут к флажку на холме и атакуют сами. Перезарядка · %d с.") % int(rules["cooldown"])
 		summon.tooltip_text = hint if reason.is_empty() else hint + "\n" + reason
 	var clear: Button = building_actions["clear_building_queue"]
 	clear.visible = own and (state.upgrades.has(cell) or state.building_orders.has(cell))
 	if clear.visible:
-		clear.tooltip_text = "Отменить текущую работу и очередь · %s\nРесурсы за все отменённые заказы вернутся." % bindings.binding_label("clear_queue")
+		clear.tooltip_text = tr("Отменить текущую работу и очередь · %s\nРесурсы за все отменённые заказы вернутся.") % bindings.binding_label("clear_queue")
 	building_actions["woodcutter_menu"].visible = own and kind == "mill"
 	building_actions["shop_menu"].visible = own and kind == "elf_shop"
 
@@ -271,18 +304,20 @@ func _refresh_ability(player_id: int, key: String, cell: Dictionary) -> void:
 	var badge: Label = cell["badge"]
 	var count := ceili(float(remains) / state.ticks_per_second)
 	badge.text = str(count) if remains > 0 else (str(rank) if rank > 0 else "—")
-	var tip := "%s   [%s]\n%s\nМана: %d   ·   Перезарядка: %.1f с" % [
-		definition["name"], shortcut, definition["description"], int(definition["mana"]),
+	var tip := tr("%s   [%s]\n%s\nМана: %d   ·   Перезарядка: %.1f с") % [
+		tr(definition["name"]), shortcut, tr(definition["description"]), int(definition["mana"]),
 		state.ability_cooldown(player_id, key)
 	]
 	if definition.has("range"):
-		tip += "\nДальность: %s клеток" % float(definition["range"])
+		tip += tr("\nДальность: %s клеток") % float(definition["range"])
+	if key == "scout":
+		tip += tr("\nРадиус обзора · %d клеток") % state.scout_radius()
 	if definition.has("duration"):
-		tip += "\nДлительность: %s с" % float(definition["duration"])
+		tip += tr("\nДлительность: %s с") % float(definition["duration"])
 	if rank == 0:
-		tip += "\nТребуется уровень %d. Изучение в меню «Навыки»." % int(definition["requires"])
+		tip += tr("\nТребуется уровень %d. Изучение в меню «Навыки».") % int(definition["requires"])
 	elif remains > 0:
-		tip += "\nОсталось %.1f с" % (float(remains) / state.ticks_per_second)
+		tip += tr("\nОсталось %.1f с") % (float(remains) / state.ticks_per_second)
 	elif not error.is_empty():
 		tip += "\n" + error
 	var button: Button = cell["button"]
@@ -311,7 +346,7 @@ func _add_stat(key: String, title: String) -> void:
 
 func _set_armor(armor: float, reduction: float) -> void:
 	var percent := reduction * 100.0
-	_set_stat("armor", "%.0f" % armor, "%.0f\nСнижает входящий физический урон на %.1f%%.\nИз 100 единиц физического урона проходит %.1f." % [
+	_set_stat("armor", "%.0f" % armor, tr("%.0f\nСнижает входящий физический урон на %.1f%%.\nИз 100 единиц физического урона проходит %.1f.") % [
 		armor, percent, 100.0 - percent
 	])
 
@@ -320,7 +355,7 @@ func _set_stat(key: String, text: String, description: String) -> void:
 	var tile: PanelContainer = stats[key]["tile"]
 	var value: Label = stats[key]["value"]
 	value.text = text
-	tile.tooltip_text = "%s  ·  %s" % [stats[key]["title"], description]
+	tile.tooltip_text = "%s  ·  %s" % [tr(stats[key]["title"]), description]
 
 
 func _label(text: String, size_value: int, color: Color) -> Label:

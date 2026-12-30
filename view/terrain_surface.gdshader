@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://view/cloud_shade.gdshaderinc"
 
 uniform sampler2D trail_mask : filter_linear, repeat_disable;
+uniform sampler2D ground_cover : filter_linear, repeat_disable;
 uniform sampler2D meadow : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D woodland_floor : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gravel : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -15,9 +17,12 @@ varying vec3 world_point;
 varying vec3 world_normal;
 
 float hash_cell(vec2 v) {
-	vec3 p = fract(vec3(v.xyx) * 0.1031);
-	p += dot(p, p.yzx + 33.33);
-	return fract((p.x + p.y) * p.z);
+	// Shared corners must have identical values on both sides of a patch.
+	// Floating point rounding here was leaving straight seams in the snow.
+	uvec2 cell = uvec2(ivec2(v));
+	uint n = cell.x * 1597334677u + cell.y * 3812015801u + 17u;
+	n = (n ^ (n >> 16u)) * 2246822519u;
+	return float(n >> 8u) * (1.0 / 16777216.0);
 }
 
 float field(vec2 p) {
@@ -103,6 +108,10 @@ void fragment() {
 	meadow_color = mix(meadow_color, track * vec3(0.82, 0.76, 0.64), bare * 0.68);
 	if (biome == 1) { meadow_color *= vec3(1.22,0.93,0.82); }
 	vec3 field_color = mix(meadow_color, track * (0.84 + 0.20 * broad), churn * 0.91);
+	if (biome == 0) {
+		vec3 woodland = mix(vec3(0.95, 1.00, 0.96), vec3(0.56, 0.96, 0.91), smoothstep(0.19, 0.76, moisture));
+		field_color *= mix(woodland, vec3(1.0), churn);
+	}
 	turf = mix(turf,field_color,0.85*(1.0-snow));
 	vec3 axis = pow(abs(normalize(world_normal)),vec3(4.0));
 	axis /= max(0.001,axis.x+axis.y+axis.z);
@@ -112,19 +121,26 @@ void fragment() {
 	vec3 rock_scan = texture(cliff,world_point.zy*vec2(0.23,-0.27) + fault).rgb*axis.x
 		+ texture(cliff,world_point.xz*0.26 + vec2(0.42, 0.31)).rgb*axis.y
 		+ texture(cliff,world_point.xy*vec2(-0.25,-0.29) + fault + vec2(0.61, 0.13)).rgb*axis.z;
-	float bedding = world_point.y * 1.42 + field(p * 0.38) * 0.81 + sin(dot(p, vec2(0.74, 0.36))) * 0.17;
+	float bedding = world_point.y * 1.42 + field(p * 0.38) * 0.81 + sin(dot(p, vec2(0.74, 0.36))) * 0.17 + flecks * 0.10;
 	float joint = 1.0 - smoothstep(0.015, 0.15, abs(fract(bedding) - 0.45));
 	float exposed = smoothstep(0.05, 0.6, slope);
 	slate = mix(slate, rock_scan * (0.83 + 0.30 * breaks), 0.92);
 	slate *= mix(vec3(0.70, 0.66, 0.60), vec3(1.06, 1.04, 0.99), smoothstep(0.12, 0.80, broad * 0.46 + patches * 0.54));
-	slate *= 1.0 - exposed * joint * (0.08 + 0.14 * patches);
+	float fissure = 1.0 - smoothstep(0.0, 0.068, abs(fract(face.x * 0.71 + face.y * 0.16 + patches * 0.40 + flecks * 0.055) - 0.5));
+	slate *= 1.0 - exposed * (joint * (0.08 + 0.17 * patches) + fissure * breaks * 0.58);
+	slate *= 0.74 + 0.26 * smoothstep(-0.45, 0.21, world_normal.y);
 	float moss = (1.0 - smoothstep(0.17, 0.77, slope)) * smoothstep(0.37, 0.68, moisture + flecks * 0.13);
+	moss = max(moss, (1.0 - smoothstep(0.12, 0.84, face.y - 0.31 * flecks)) * smoothstep(0.37, 0.69, moisture));
 	vec3 moss_color = biome == 2 ? vec3(0.32, 0.36, 0.31) : vec3(0.18, 0.22, 0.09);
 	slate = mix(slate, moss_color * (0.61 + 0.45 * flecks), moss * (biome == 1 ? 0.37 : 0.58));
 	// Broken mineral soil shows through between the rock face and the turf.
 	float bank = smoothstep(0.05, 0.27, slope) * (1.0 - smoothstep(0.28, 0.63, slope)) * (1.0 - outcrop);
 	turf = mix(turf, track * vec3(0.72, 0.65, 0.55), bank * 0.73 * (1.0 - snow));
-	ALBEDO = mix(turf, slate, rock_share);
+	// Shaded soil below the undergrowth, also present with shadows off.
+	vec2 margin = min(p, vec2(board_size) - p);
+	float cover = texture(ground_cover, p / board_size).r * smoothstep(0.0, 0.5, min(margin.x, margin.y));
+	turf *= mix(vec3(1.0), vec3(0.36, 0.51, 0.34), cover);
+	ALBEDO = mix(turf, slate, rock_share) * cloud_light(p, TIME);
 	if (hunter_fog_enabled) {
 		float fog = texture(hunter_fog, p / board_size).a;
 		ALBEDO = mix(ALBEDO, ALBEDO * vec3(0.34, 0.46, 0.63), fog);

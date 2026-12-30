@@ -3,6 +3,8 @@ extends Node3D
 const State := preload("res://simulation/match_state.gd")
 const Unit := preload("res://simulation/unit_state.gd")
 const LIFETIME_MS := 2000
+const DUST_MS := 520
+const MAX_PUFFS := 64
 
 var _state: State
 var _viewer := 0
@@ -12,10 +14,26 @@ var _paths := {}
 var _prints: Array[Dictionary] = []
 var _materials := {}
 var _plane := PlaneMesh.new()
+var _dust := MultiMesh.new()
+var _dust_color: Color
 
 
 func configure(state: State) -> void:
 	_state = state
+	_dust_color = Color("#dce6f1").srgb_to_linear() if state.biome == "alpine" else Color("#dcbb8b").srgb_to_linear()
+	var cloud := MultiMeshInstance3D.new()
+	var mist := ShaderMaterial.new()
+	mist.shader = preload("res://view/step_dust.gdshader")
+	_dust.transform_format = MultiMesh.TRANSFORM_3D
+	_dust.use_colors = true
+	_dust.mesh = QuadMesh.new()
+	_dust.instance_count = MAX_PUFFS
+	_dust.visible_instance_count = 0
+	cloud.multimesh = _dust
+	cloud.material_override = mist
+	cloud.extra_cull_margin = 0.6
+	cloud.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(cloud)
 	_plane.size = Vector2.ONE
 	var masks := {
 		"boot": [Vector4(0.50, 0.38, 0.28, 0.29), Vector4(0.50, 0.72, 0.21, 0.20)],
@@ -85,14 +103,33 @@ func end_frame() -> void:
 			_paths.erase(id)
 	while not _prints.is_empty() and _now - int(_prints.front()["time"]) >= LIFETIME_MS:
 		_prints.pop_front()["node"].queue_free()
-	for mark: Dictionary in _prints:
+	var count := 0
+	var camera := get_viewport().get_camera_3d()
+	for index in range(_prints.size() - 1, -1, -1):
+		var mark := _prints[index]
 		var instance: MeshInstance3D = mark["node"]
 		var point: Vector2 = mark["point"]
 		instance.visible = _visible_ground(point, int(mark["owner"]))
 		if instance.visible:
 			var material := instance.material_override as StandardMaterial3D
-			var age := float(_now - int(mark["time"])) / LIFETIME_MS
+			var ms := float(_now - int(mark["time"]))
+			var age := ms / LIFETIME_MS
 			material.albedo_color.a = 0.55 * (1.0 - smoothstep(0.28, 1.0, age))
+			if ms < DUST_MS and count < MAX_PUFFS and camera != null and camera.is_position_in_frustum(instance.global_position):
+				_puff(instance, ms / DUST_MS, count)
+				count += 1
+	_dust.visible_instance_count = count
+
+
+func _puff(mark: MeshInstance3D, t: float, index: int) -> void:
+	var heavy := mark.basis.x.length_squared() > 0.08
+	var width := (0.42 + 0.80 * sqrt(t)) * (1.14 if heavy else 0.68)
+	var center := mark.position + Vector3(0.19, 0.32, 0.06) * t - mark.basis.z * t * 0.7
+	center.y += width * 0.19
+	var tint := _dust_color
+	tint.a = (0.54 if heavy else 0.33) * smoothstep(0.0, 0.09, t) * (1.0 - smoothstep(0.12, 1.0, t))
+	_dust.set_instance_transform(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * width), center))
+	_dust.set_instance_color(index, tint)
 
 
 func _visible_ground(point: Vector2, owner: int) -> bool:
